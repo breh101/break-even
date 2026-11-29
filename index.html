@@ -259,7 +259,7 @@ h2{display:block;text-align:center;justify-content:center}
 <div class="row"><div><label>Budget name</label><input type="text" id="vbn" placeholder="Groceries"></div><div><label>Monthly amount</label><input type="number" id="vba" inputmode="decimal" step="0.01" placeholder="0.00"></div></div>
 
 <div class="row" style="margin-top:8px"><div><label>Tracks category</label><select id="vbc"></select></div></div>
-<div id="vbScopeRow" style="display:none;margin-top:8px"><label>Change</label><select id="vbScope"><option value="all">Every month from this one on</option><option value="month">Only the month shown</option></select></div>
+<div id="vbScopeRow" style="margin-top:8px"><label>Apply to</label><select id="vbScope"><option value="all">Every month from this one on</option><option value="month">Only the month shown</option></select></div>
 <button class="p" id="vbsave">Add budget</button>
 <button class="rm" id="vbcan" style="display:none">Cancel edit</button>
 </div></div>
@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"When you add a budget you can choose Every month from this one on, or Only the month shown."},
 {d:"2026-11-29",t:"Removing a budget asks whether to remove it from this month only or from this month on."},
 {d:"2026-11-29",t:"A new budget starts in the month you add it, so it no longer shows in earlier months."},
 {d:"2026-11-28",t:"Each part of a split can have its own date. Parts that are left blank use the entry date."},
@@ -446,6 +447,7 @@ function dstr(n){var d=new Date(n*86400000);return d.getUTCFullYear()+"-"+("0"+(
 function mIdx(ym){return (+ym.slice(0,4))*12+(+ym.slice(5,7)-1);}
 var PAYDAY_START="2026-11-04";
 function paydayKeys(ym){var out={};var y=+ym.slice(0,4),mo=+ym.slice(5,7);var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+new Date(y,mo,0).getDate()).slice(-2));var n=dn(PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}
+function nextYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){y++;m=1;}return y+"-"+(m<10?"0":"")+m;}
 function vbActive(v,ym){if(S.vbSkip&&S.vbSkip[ym]&&S.vbSkip[ym].indexOf(v.id)>=0)return false;return (!v.start||v.start<=ym)&&(!v.end||ym<v.end);}
 function vbEff(v,ym){var o=S.vbOv&&S.vbOv[ym]?S.vbOv[ym][v.id]:undefined;if(o!=null)return o;var best=null;(v.hist||[]).forEach(function(x){if(x.from<=ym&&(!best||x.from>best.from))best=x;});return best?best.amt:v.amt;}
 function secRank(c){var i=S.secs.indexOf(secOf(c));return i<0?S.secs.length:i;}
@@ -539,7 +541,7 @@ function renderCal(ym,rows){var el=$("bCal");el.innerHTML="";var y=+ym.slice(0,4
   grid.appendChild(cell);}
  el.appendChild(grid);}
 var VBEDIT=null;
-function vbReset(){closeFormSheet("budgets");VBEDIT=null;$("vbScopeRow").style.display="none";$("vbn").value="";$("vba").value="";$("vbsave").textContent="Add budget";$("vbcan").style.display="none";}
+function vbReset(){closeFormSheet("budgets");VBEDIT=null;$("vbScopeRow").style.display="";$("vbScope").value="all";$("vbn").value="";$("vba").value="";$("vbsave").textContent="Add budget";$("vbcan").style.display="none";}
 function renderVB(){var el=$("vbList");el.innerHTML="";var ym=BMON;var vc=$("vbc"),cv=vc.value;vc.innerHTML="";CATS.forEach(function(c){var o=document.createElement("option");o.value=o.textContent=c;vc.appendChild(o);});vc.value=cv||CATS[0];
  if(!S.vbudgets.filter(function(v){return vbActive(v,ym);}).length){var em=document.createElement("div");em.className="empty";em.textContent="No variable budgets yet. Add one below.";el.appendChild(em);}
  var lastSecV=null;S.vbudgets.filter(function(v){return vbActive(v,ym);}).slice().sort(function(a,b){return secRank(a.cat)-secRank(b.cat);}).forEach(function(v){var sp=0;var secV=secOf(v.cat);if(secV!==lastSecV){var svh=document.createElement("div");svh.className="sub"+secCls(secV);svh.textContent=secV;svh.style.cssText="margin:12px 0 4px";el.appendChild(svh);lastSecV=secV;}var ea=vbEff(v,ym);S.tx.forEach(function(t){if(t.type==="expense"&&t.cat===v.cat&&t.date.slice(0,7)===ym)sp+=t.amt;});sp=Math.round(sp*100)/100;var rem=Math.round((ea-sp)*100)/100;
@@ -734,7 +736,7 @@ $("bmp").onclick=function(){setMonth(addM(BMON,-1));};
 $("bmn").onclick=function(){setMonth(addM(BMON,1));};
 $("bmt").onclick=function(){setMonth(today.slice(0,7));};
 $("vbsave").onclick=function(){var nm=$("vbn").value.trim(),am=parseFloat($("vba").value),c=$("vbc").value;if(!nm){$("vbn").focus();return;}if(isNaN(am)||am<0){$("vba").focus();return;}var vals={name:nm,amt:Math.round(am*100)/100,cat:c};if(VBEDIT!==null&&$("vbScope").value==="month"){S.vbOv[BMON]=S.vbOv[BMON]||{};S.vbOv[BMON][VBEDIT]=vals.amt;var vbn2=S.vbudgets.filter(function(z){return z.id===VBEDIT;})[0];if(vbn2)vbn2.name=vals.name;}
- else if(VBEDIT!==null){var vb=S.vbudgets.filter(function(z){return z.id===VBEDIT;})[0];if(vb){vb.name=vals.name;vb.cat=vals.cat;var hs=(vb.hist||[]).filter(function(x){return x.from<BMON;});if(!hs.length)hs.push({from:"0000-00",amt:vb.amt});hs.push({from:BMON,amt:vals.amt});vb.hist=hs;vb.amt=vals.amt;Object.keys(S.vbOv||{}).forEach(function(k){if(k>=BMON&&S.vbOv[k]&&S.vbOv[k][VBEDIT]!=null)delete S.vbOv[k][VBEDIT];});}}else{S.vbudgets.push(Object.assign({id:Date.now(),start:BMON},vals));}vbReset();save();render();renderBills();};
+ else if(VBEDIT!==null){var vb=S.vbudgets.filter(function(z){return z.id===VBEDIT;})[0];if(vb){vb.name=vals.name;vb.cat=vals.cat;var hs=(vb.hist||[]).filter(function(x){return x.from<BMON;});if(!hs.length)hs.push({from:"0000-00",amt:vb.amt});hs.push({from:BMON,amt:vals.amt});vb.hist=hs;vb.amt=vals.amt;Object.keys(S.vbOv||{}).forEach(function(k){if(k>=BMON&&S.vbOv[k]&&S.vbOv[k][VBEDIT]!=null)delete S.vbOv[k][VBEDIT];});}}else{var nv=Object.assign({id:Date.now(),start:BMON},vals);if($("vbScope").value==="month")nv.end=nextYm(BMON);S.vbudgets.push(nv);}vbReset();save();render();renderBills();};
 $("vbcan").onclick=function(){vbReset();};
 $("mtoday").onclick=function(){$("month").value=today.slice(0,7);$("month").onchange();};
 $("bsave").onclick=function(){var nm=$("bn").value.trim(),am=parseFloat($("ba").value),fq=$("bF").value,dy=parseInt($("bd").value,10),sd=$("bsd").value;
@@ -1163,7 +1165,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29b",busy=false;
+(function(){var APP_BUILD="2026-11-29c",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
