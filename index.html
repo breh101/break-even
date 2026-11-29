@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"Monthly update reminders can be set to any day of the month."},
 {d:"2026-11-29",t:"Net worth items can be Investment, Savings, Retirement or Debt. Each item has a pencil button on the right that opens a pop-up to change its name, type or balance."},
 {d:"2026-11-29",t:"The entry pop-up closes after a split is saved."},
 {d:"2026-11-29",t:"A credit card's Amount you owe now is subtracted from your money, so it reduces what is available."},
@@ -1051,17 +1052,18 @@ function remNote(extra){var n=$("remNote");if(!n)return;var t=extra||"";
  n.textContent=t;}
 function nwDue(r,day){if(!r||!r.anchor||!r.freq||r.freq==="off")return false;var a=new Date(r.anchor+"T12:00:00"),d=new Date(day+"T12:00:00");var days=Math.round((d-a)/86400000);if(days<0)return false;
  if(r.freq==="weekly")return days%7===0;if(r.freq==="biweekly")return days%14===0;
- if(r.freq==="monthly"){var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===Math.min(a.getDate(),last);}return false;}
+ if(r.freq==="monthly"){var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===Math.min(r.mday||a.getDate(),last);}return false;}
+function mAnchor(freq,md,from){if(freq!=="monthly")return from;var dm=md||new Date(from+"T12:00:00").getDate();for(var i=0;i<62;i++){var x=new Date(from+"T12:00:00");x.setDate(x.getDate()+i);var last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();if(x.getDate()===Math.min(dm,last))return x.toLocaleDateString("en-CA");}return from;}
 function startFor(time){var n=new Date(),hm=("0"+n.getHours()).slice(-2)+":"+("0"+n.getMinutes()).slice(-2);return hm>=time?new Date(Date.now()+86400000).toLocaleDateString("en-CA"):todayStr();}
-function nwRemSet(freq,time){var r=S.nwRemind||{freq:"off",time:"09:00",anchor:""};if(freq!==undefined){if(freq!==r.freq)r.anchor=freq==="off"?"":startFor(time!==undefined?time:(r.time||"09:00"));r.freq=freq;}if(time!==undefined){r.time=time;if(freq===undefined&&r.freq&&r.freq!=="off"&&r.anchor===todayStr()&&startFor(time)!==todayStr())r.anchor=startFor(time);}S.nwRemind=r;save();nwRemRender();}
+function nwRemSet(freq,time,md){var r=S.nwRemind||{freq:"off",time:"09:00",anchor:""};if(freq!==undefined){if(freq!==r.freq)r.anchor=freq==="off"?"":mAnchor(freq,r.mday,startFor(time!==undefined?time:(r.time||"09:00")));r.freq=freq;}if(md!==undefined){r.mday=md;r.anchor=mAnchor(r.freq,md,startFor(r.time||"09:00"));}if(time!==undefined){r.time=time;if(freq===undefined&&r.freq&&r.freq!=="off"&&r.anchor===todayStr()&&startFor(time)!==todayStr())r.anchor=startFor(time);}S.nwRemind=r;save();nwRemRender();}
 function nwRemRender(){var box=$("nwRemBox");if(!box)return;box.innerHTML="";var r=S.nwRemind||{freq:"off",time:"09:00",anchor:""};
  var h=document.createElement("div");h.style.cssText="font-weight:700;margin-bottom:6px";h.textContent="Update reminder";
  var row=document.createElement("div");row.style.cssText="display:flex;gap:8px";
  var fs=document.createElement("select");fs.style.flex="1";[["off","Off"],["weekly","Weekly"],["biweekly","Every 2 weeks"],["monthly","Monthly"]].forEach(function(o){var x=document.createElement("option");x.value=o[0];x.textContent=o[1];fs.appendChild(x);});fs.value=r.freq||"off";fs.onchange=function(){nwRemSet(fs.value,undefined);};
  var ts=document.createElement("select");ts.style.flex="1";for(var mins=300;mins<=1320;mins+=30){var v=("0"+Math.floor(mins/60)).slice(-2)+":"+("0"+(mins%60)).slice(-2);var o2=document.createElement("option");o2.value=v;o2.textContent=fmtHM(v);ts.appendChild(o2);}ts.value=r.time||"09:00";ts.onchange=function(){nwRemSet(undefined,ts.value);};
- row.appendChild(fs);row.appendChild(ts);box.appendChild(h);box.appendChild(row);
+ row.appendChild(fs);row.appendChild(ts);if(r.freq==="monthly"){var ds=document.createElement("select");ds.style.flex="1";var mdv=r.mday||(r.anchor?new Date(r.anchor+"T12:00:00").getDate():1);for(var dd=1;dd<=31;dd++){var od=document.createElement("option");od.value=String(dd);od.textContent="Day "+dd;ds.appendChild(od);}ds.value=String(mdv);ds.onchange=function(){nwRemSet(undefined,undefined,parseInt(ds.value,10));};row.appendChild(ds);}box.appendChild(h);box.appendChild(row);
  var n=document.createElement("div");n.id="nwRemNote";n.style.cssText="color:var(--mut);font-size:13px;margin-top:6px;line-height:1.5";
- var t;if(!r.freq||r.freq==="off")t="No update reminder set.";else if(!("Notification" in window))t="Notifications aren’t supported in this browser.";else if(Notification.permission!=="granted")t="Turn on notifications under Account → Allow notifications so this can show.";else t="We’ll remind you to update your balances "+({weekly:"every week",biweekly:"every 2 weeks",monthly:"every month"}[r.freq])+" at "+fmtHM(r.time||"09:00")+".";
+ var t;if(!r.freq||r.freq==="off")t="No update reminder set.";else if(!("Notification" in window))t="Notifications aren’t supported in this browser.";else if(Notification.permission!=="granted")t="Turn on notifications under Account → Allow notifications so this can show.";else t="We’ll remind you to update your balances "+({weekly:"every week",biweekly:"every 2 weeks",monthly:"every month on day "+(r.mday||(r.anchor?new Date(r.anchor+"T12:00:00").getDate():1))}[r.freq])+" at "+fmtHM(r.time||"09:00")+".";
  n.textContent=t;box.appendChild(n);}
 function nwRemCheck(){if(DEMO||!S.nwRemind)return;var r=S.nwRemind;
  var d=new Date(),today=todayStr(),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);if(hm<(r.time||"09:00"))return;if(!nwDue(r,today))return;
@@ -1182,7 +1184,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29k",busy=false;
+(function(){var APP_BUILD="2026-11-29l",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
