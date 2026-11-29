@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The Remove button for net worth items sits under the date."},
 {d:"2026-11-29",t:"Weekly and every 2 weeks update reminders can start on any day of the month you choose."},
 {d:"2026-11-29",t:"Net worth items are grouped by Investments, Savings, Retirement and Debt, and the amounts line up."},
 {d:"2026-11-29",t:"Monthly update reminders can be set to any day of the month."},
@@ -872,8 +873,8 @@ var nm=document.createElement("span");nm.textContent=it.name;nm.style.cssText="m
 var v=document.createElement("b");var val=cur?cur.amt:0;var shown=it.type==="debt"?-val:val;v.textContent=$$(shown);v.className=shown<0?"neg":"";v.style.cssText="text-align:right;white-space:nowrap;min-width:90px;font-variant-numeric:tabular-nums";
 var eb=btn("\u270e",function(){nwEditPop(it,cur);});
 head.appendChild(nm);head.appendChild(v);head.appendChild(eb);row.appendChild(head);
-var sub=document.createElement("small");sub.style.color="var(--mut)";sub.textContent=cur?"As of "+cur.d:"No balance yet";row.appendChild(sub);
-var rmb=document.createElement("button");rmb.className="rm";rmb.textContent="Remove";rmb.style.cssText="margin-top:6px;width:auto";
+var sub=document.createElement("small");sub.style.cssText="display:block;color:var(--mut)";sub.textContent=cur?"As of "+cur.d:"No balance yet";row.appendChild(sub);
+var rmb=document.createElement("button");rmb.className="rm";rmb.textContent="Remove";rmb.style.cssText="display:block;margin-top:6px;width:auto";
 rmb.onclick=function(){if(!rmb.dataset.armed){rmb.dataset.armed="1";rmb.textContent="Tap again to remove";return;}var all=nwItems();all.splice(all.indexOf(it),1);save();nwRender();};
 row.appendChild(rmb);L.appendChild(row);});});
 }
@@ -1188,7 +1189,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29n",busy=false;
+(function(){var APP_BUILD="2026-11-29o",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
