@@ -86,6 +86,7 @@ main{padding-bottom:96px}
 h2{display:block;text-align:center;justify-content:center}
 .hwrap{position:relative;margin-bottom:6px}
 .hwrap .ham{position:absolute;left:0;top:0;width:26px;height:26px;padding:0;font-size:13px;line-height:1;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.snaphide{display:none!important}
 </style>
 </head>
 <body>
@@ -289,6 +290,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The See Last Month's Snapshot reminder also sends a phone notification when notifications are allowed. Entries only show for the month you are viewing, and viewing a past month no longer hides the month buttons."},
 {d:"2026-11-29",t:"Each finished month has a snapshot of the overview and bills pages that does not change. A See Last Month's Snapshot notification is sent at the start of each month."},
 {d:"2026-11-29",t:"Paying a bill from the monthly fund only changes the fund for that month."},
 {d:"2026-11-29",t:"Adding a net worth item opens a pop-up to fill in its name, type and balance."},
@@ -1109,14 +1111,17 @@ function remCheck(){if(DEMO||!S.remind)return;if(S.remindFrom&&todayStr()<S.remi
  addNote("reminder",remBody());if("Notification" in window&&Notification.permission==="granted"){try{new Notification("Break Even",{body:remBody(),tag:"be-daily"});}catch(e){}}}
 acctRender();try{checkUpdates();bellRender();$("seeUpd").onclick=function(){showPage("updates");};var bellBack="home";$("bellBtn").onclick=function(){if(cur==="notes"){showPage(bellBack||"home");}else{bellBack=cur;showPage("notes");}};$("noteClear").onclick=function(){notesSet([]);notesRender();};}catch(e){}function frozenSnap(ym){if(!ym||ym>=todayStr().slice(0,7))return null;return (S.snaps&&S.snaps[ym])||null;}
 function cardKey(c){var h=c.querySelector("h2");return c.id||(h?h.textContent.replace(/[▲▼]/g,"").trim():"");}
-function bodyHTML(c){return [].filter.call(c.children,function(e){return e.tagName!=="H2";}).map(function(e){return e.outerHTML;}).join("");}
-function applyFrozen(){var sn=frozenSnap(BMON);if(!sn)return;cards.forEach(function(c){var k=cardKey(c);if(!sn.home||!(k in sn.home))return;[].filter.call(c.children,function(e){return e.tagName!=="H2";}).forEach(function(e){e.remove();});c.insertAdjacentHTML("beforeend",sn.home[k]);});var pb=$("pageBills");if(pb&&sn.bills!=null)pb.innerHTML=sn.bills;}
+function isNavRow(e){return !!(e.querySelector&&(e.querySelector("#month")||e.querySelector("#pmon")));}
+function bodyHTML(c){return [].filter.call(c.children,function(e){return e.tagName!=="H2"&&!e.classList.contains("snapwrap")&&!isNavRow(e);}).map(function(e){return e.outerHTML.replace(/ class="snaphide"/g,"").replace(/ snaphide/g,"");}).join("");}
+function snapStrip(h){return h.replace(/ id="[^"]*"/g,"");}
+function snapShow(host,html){var w=host.querySelector(":scope>.snapwrap");if(html==null){if(w)w.remove();[].forEach.call(host.children,function(e){e.classList.remove("snaphide");});return;}[].forEach.call(host.children,function(e){if(e.tagName!=="H2"&&!e.classList.contains("snapwrap")&&!isNavRow(e))e.classList.add("snaphide");});if(!w){w=document.createElement("div");w.className="snapwrap";host.appendChild(w);}w.innerHTML=snapStrip(html);}
+function applyFrozen(){var sn=frozenSnap(BMON);cards.forEach(function(c){var k=cardKey(c);snapShow(c,sn&&sn.home&&(k in sn.home)?sn.home[k]:null);});var pb=$("pageBills");if(pb)snapShow(pb,sn&&sn.bills!=null?sn.bills:null);}
 function snapCapture(ym){var prev=BMON;setMonth(ym);var home={};cards.forEach(function(c){if(cardPage(c)==="home")home[cardKey(c)]=bodyHTML(c);});var pb=$("pageBills");S.snaps=S.snaps||{};S.snaps[ym]={at:todayStr(),home:home,bills:pb?pb.innerHTML:null};save();setMonth(prev);}
-function snapAuto(){var cm=todayStr().slice(0,7),pm=addM(cm,-1);var first=pm;(S.tx||[]).forEach(function(t){if(t.date&&t.date.slice(0,7)<first)first=t.date.slice(0,7);});for(var m=first;m<=pm;m=addM(m,1)){if(!(S.snaps&&S.snaps[m]))snapCapture(m);}var nk="be-snapnote-"+cm;try{if(!localStorage.getItem(nk)){addNote("snap","See Last Month's Snapshot");localStorage.setItem(nk,"1");}}catch(e){}}
+function snapAuto(){var cm=todayStr().slice(0,7),pm=addM(cm,-1);var first=pm;(S.tx||[]).forEach(function(t){if(t.date&&t.date.slice(0,7)<first)first=t.date.slice(0,7);});for(var m=first;m<=pm;m=addM(m,1)){if(!(S.snaps&&S.snaps[m]))snapCapture(m);}var nk="be-snapnote-"+cm;try{if(!localStorage.getItem(nk)){addNote("snap","See Last Month's Snapshot");localStorage.setItem(nk,"1");if("Notification" in window&&Notification.permission==="granted"){try{new Notification("Break Even",{body:"See Last Month's Snapshot",tag:"be-snap"});}catch(e){}}}}catch(e){}}
 var _render0=render;render=function(){_render0();try{applyFrozen();}catch(e){}};
 var _renderBills0=renderBills;renderBills=function(){_renderBills0();try{applyFrozen();}catch(e){}};
 try{snapAuto();}catch(e){}
-setInterval(function(){try{remCheck();}catch(e){}try{nwRemCheck();}catch(e){}},30000);
+setInterval(function(){try{remCheck();}catch(e){}try{nwRemCheck();}catch(e){}try{snapAuto();}catch(e){}},30000);
 
 })();
 
@@ -1207,7 +1212,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29t",busy=false;
+(function(){var APP_BUILD="2026-11-29u",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
