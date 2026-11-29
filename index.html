@@ -32,7 +32,7 @@ input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
 .chk input{height:auto}.pl input{height:38px}
 select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a8f98' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .p{padding:11px 14px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:600;width:100%;margin-top:10px}
-.rm{background:none;border:0;color:var(--mut);padding:0;margin-top:6px;font-size:13px;text-decoration:underline}.rmacct{color:#c62828;font-weight:600}
+.rm{background:none;border:0;color:#c62828;font-weight:600;padding:0;margin-top:6px;font-size:13px;text-decoration:underline}.rmacct{color:#c62828;font-weight:600}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--bg);border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
 .stat b{display:block;font-size:19px}
@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"Remove and cancel buttons are red on every page."},
 {d:"2026-11-29",t:"Bills can be removed from this month only or from this month on, and can be added as this month only or every month from this one on."},
 {d:"2026-11-29",t:"When you add a budget you can choose Every month from this one on, or Only the month shown."},
 {d:"2026-11-29",t:"Removing a budget asks whether to remove it from this month only or from this month on."},
@@ -1168,7 +1169,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29d",busy=false;
+(function(){var APP_BUILD="2026-11-29e",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
