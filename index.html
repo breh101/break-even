@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The entry pop-up closes after a split is saved."},
 {d:"2026-11-29",t:"A credit card's Amount you owe now is subtracted from your money, so it reduces what is available."},
 {d:"2026-11-29",t:"The bill save button now says Save."},
 {d:"2026-11-29",t:"Bills no longer have an Apply to choice. A bill can also be set to Just once, for a single due date."},
@@ -801,9 +802,9 @@ L.appendChild(w);});}
 function doSplit(total){var ps=SP.filter(function(p){return parseFloat(p.amt)>0;}),sum=0;ps.forEach(function(p){sum+=Math.round(parseFloat(p.amt)*100)/100;});
 if(!ps.length||sum>total+0.004){$("spSum").textContent=!ps.length?"Enter an amount for at least one part.":"The parts add up to more than the total.";return;}
 var g=Date.now(),d=$("date").value,nt=$("note").value.trim();
-if(EID!==null){var oldId=EID;endEdit();S.tx=S.tx.filter(function(z){return z.id!==oldId;});}
+var oldId=EID;if(oldId!==null)S.tx=S.tx.filter(function(z){return z.id!==oldId;});
 ps.forEach(function(p,i){S.tx.push({id:g+i,date:p.date||d,type:"expense",amt:Math.round(parseFloat(p.amt)*100)/100,note:nt,cat:p.cat,ff:!!p.ff,acct:Number(p.acct),g:g,tot:total});});
-$("amt").value="";$("note").value="";$("sp").checked=false;SP=[];buildSp();tog();setToday(true);save();$("month").value=d.slice(0,7);buildAcc();buildPlan();loadPlanInputs();render();}
+$("amt").value="";$("note").value="";$("sp").checked=false;SP=[];buildSp();endEdit();save();$("month").value=d.slice(0,7);buildAcc();buildPlan();loadPlanInputs();render();}
 function startEdit(t){EID=t.id;try{$("fa").value=t.fundAmt!=null?String(t.fundAmt):"";}catch(e){}$("date").value=t.date;$("type").value=t.type;tog();$("amt").value=t.amt;$("note").value=t.note||"";fillSel($("acc"));fillSel($("acc2"),true);$("acc").value=t.acct;$("acc2").value=t.to||"";if(t.cat&&[].every.call($("cat").options,function(o){return o.value!==t.cat})){var oo=document.createElement("option");oo.value=oo.textContent=t.cat;$("cat").appendChild(oo);}if(t.type==="expense"||t.cat)$("cat").value=t.cat||"Misc";if(!$("cat").value)$("cat").selectedIndex=0;$("ff").checked=!!t.ff;$("fi").checked=isFI(t);$("fn").value=t.fn==="next"?"next":"this";$("pf").value=t.pf||"";tog();$("add").textContent="Save changes";$("cancel").style.display="";openFormSheet("entries","entryForm","Edit entry");}
 function endEdit(){closeFormSheet("entries");EID=null;setToday(true);$("amt").value="";$("note").value="";$("ff").checked=false;$("fi").checked=false;$("fn").value="this";$("pf").value="";tog();$("add").textContent="Add entry";$("cancel").style.display="none";}
 var armed=false;
@@ -1172,7 +1173,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29h",busy=false;
+(function(){var APP_BUILD="2026-11-29i",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
