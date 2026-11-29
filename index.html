@@ -273,7 +273,7 @@ h2{display:block;text-align:center;justify-content:center}
 <div id="nwList"></div>
 <div style="border-top:1px solid var(--bd);margin-top:10px;padding-top:10px">
 <label>Name</label><input type="text" id="nwN" placeholder="401(k)">
-<label>Type</label><select id="nwT"><option value="asset">Investment, retirement or other asset</option><option value="debt">Loan or other debt</option></select>
+<label>Type</label><select id="nwT"><option value="investment">Investment</option><option value="savings">Savings</option><option value="retirement">Retirement</option><option value="debt">Debt</option></select>
 <label>Current balance</label><input type="number" id="nwA" inputmode="decimal" step="0.01" placeholder="0.00">
 <button class="p" id="nwAdd" style="margin-top:8px">+ Add item</button>
 <div id="nwMsg" style="color:var(--mut);font-size:14px;margin-top:6px;min-height:18px"></div>
@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"Net worth items can be Investment, Savings, Retirement or Debt. Each item has an Edit button that opens a pop-up to change its name, type or balance."},
 {d:"2026-11-29",t:"The entry pop-up closes after a split is saved."},
 {d:"2026-11-29",t:"A credit card's Amount you owe now is subtracted from your money, so it reduces what is available."},
 {d:"2026-11-29",t:"The bill save button now says Save."},
@@ -835,6 +836,17 @@ function r2(n){return Math.round(n*100)/100;}
 function todayStr(){return new Date().toLocaleDateString("en-CA");}
 function nwLatest(it,d){var best=null;it.snaps.forEach(function(x){if(x.d<=d&&(!best||x.d>=best.d))best=x;});return best;}
 function nwAt(d){var r=bal(d),cash=0;S.accts.forEach(function(a){if(!a.nwOff)cash+=r[a.id]||0;});var ta=0,td=0;nwItems().forEach(function(it){var x=nwLatest(it,d);if(!x)return;if(it.type==="debt")td+=x.amt;else ta+=x.amt;});return {cash:r2(cash),assets:r2(ta),debts:r2(td),net:r2(cash+ta-td)};}
+function nwEditPop(it,cur){var t=todayStr();var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px";var bx=document.createElement("div");bx.className="card";bx.style.cssText="width:100%;max-width:380px;margin:0";var h=document.createElement("h2");h.textContent="Edit "+it.name;bx.appendChild(h);
+function field(lbl,el){var w=document.createElement("div");w.style.marginTop="8px";var l=document.createElement("label");l.textContent=lbl;w.appendChild(l);w.appendChild(el);return w;}
+var nin=document.createElement("input");nin.type="text";nin.value=it.name;bx.appendChild(field("Name",nin));
+var tsel=document.createElement("select");[["investment","Investment"],["savings","Savings"],["retirement","Retirement"],["debt","Debt"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];tsel.appendChild(op);});tsel.value=["investment","savings","retirement","debt"].indexOf(it.type)>=0?it.type:"investment";bx.appendChild(field("Type",tsel));
+var bin=document.createElement("input");bin.type="number";bin.inputMode="decimal";bin.step="0.01";bin.value=cur?String(cur.amt):"";bx.appendChild(field("Balance (saved as of "+t+")",bin));
+var row=document.createElement("div");row.style.cssText="display:flex;gap:8px;margin-top:12px";
+var sv=document.createElement("button");sv.className="p";sv.textContent="Save";sv.style.cssText="flex:1;margin:0";
+var cn=document.createElement("button");cn.className="rm";cn.textContent="Cancel";cn.style.cssText="flex:1;margin:0";
+sv.onclick=function(){var nm=nin.value.trim();var a=parseFloat(bin.value);if(!nm||isNaN(a))return;it.name=nm;it.type=tsel.value;it.snaps=it.snaps.filter(function(x){return x.d!==t;});it.snaps.push({d:t,amt:a});save();ov.remove();nwRender();};
+cn.onclick=function(){ov.remove();};
+row.appendChild(sv);row.appendChild(cn);bx.appendChild(row);ov.appendChild(bx);document.body.appendChild(ov);nin.focus();}
 function nwRender(){var items=nwItems(),t=todayStr(),now=nwAt(t);var tot=$("nwTot");tot.textContent=$$(now.net);tot.className=now.net<0?"neg":"pos";
 $("nwNote").textContent="Accounts "+$$(now.cash)+" + investments and other assets "+$$(now.assets)+" − debts "+$$(now.debts)+". Accounts follow your transactions; investments and debts follow the balances you enter.";
 var ds={};ds[t]=1;items.forEach(function(it){it.snaps.forEach(function(x){ds[x.d]=1;});});
@@ -855,10 +867,7 @@ items.forEach(function(it){var cur=nwLatest(it,t),row=document.createElement("di
  head.appendChild(nm);head.appendChild(v);row.appendChild(head);
  var sub=document.createElement("small");sub.style.color="var(--mut)";sub.textContent=cur?"As of "+cur.d:"No balance yet";row.appendChild(sub);
  var up=document.createElement("div");up.style.cssText="display:flex;gap:6px;margin-top:6px";
- var inp=document.createElement("input");inp.type="number";inp.inputMode="decimal";inp.step="0.01";inp.placeholder="New balance";inp.style.flex="1";
- var ub=document.createElement("button");ub.className="p";ub.textContent="Update";ub.style.cssText="width:auto;margin:0;padding:8px 12px";
- ub.onclick=function(){var a=parseFloat(inp.value);if(isNaN(a))return;it.snaps=it.snaps.filter(function(x){return x.d!==t;});it.snaps.push({d:t,amt:a});save();nwRender();};
- up.appendChild(inp);up.appendChild(ub);row.appendChild(up);
+ var eb=document.createElement("button");eb.className="p";eb.textContent="Edit";eb.style.cssText="width:auto;margin:0;padding:8px 12px";eb.onclick=function(){nwEditPop(it,cur);};up.appendChild(eb);row.appendChild(up);
  var rmb=document.createElement("button");rmb.className="rm";rmb.textContent="Remove";rmb.style.cssText="margin-top:6px;width:auto";
  rmb.onclick=function(){if(!rmb.dataset.armed){rmb.dataset.armed="1";rmb.textContent="Tap again to remove";return;}var all=nwItems();all.splice(all.indexOf(it),1);save();nwRender();};
  row.appendChild(rmb);L.appendChild(row);});
@@ -1173,7 +1182,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29i",busy=false;
+(function(){var APP_BUILD="2026-11-29j",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
