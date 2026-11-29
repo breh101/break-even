@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"A credit card's Amount you owe now is subtracted from your money, so it reduces what is available."},
 {d:"2026-11-29",t:"The bill save button now says Save."},
 {d:"2026-11-29",t:"Bills no longer have an Apply to choice. A bill can also be set to Just once, for a single due date."},
 {d:"2026-11-29",t:"Remove and cancel buttons are red on every page."},
@@ -574,7 +575,7 @@ function toTog(){var t=$("type").value;if(t!=="fund"&&t!=="move")return;var from
 function fiTog(){var t=$("type").value,inc=t==="income"||t==="interest",on=inc&&kindOf($("acc").value)==="fund";$("fiRow").style.display=on?"":"none";if(!on)$("fi").checked=false;}
 function alab(a){return a.name+(a.kind==="card"?" (card)":a.kind==="fund"?" (fund)":"");}
 function aname(id){var f=allAccts().filter(function(a){return a.id===id})[0];return f?f.name:"?";}
-function bal(upto){var r={};var fa=(S.accts.filter(function(a){return a.kind==="fund";})[0]||{}).id;allAccts().forEach(function(a){r[a.id]=parseFloat(a.start)||0;});
+function bal(upto){var r={};var fa=(S.accts.filter(function(a){return a.kind==="fund";})[0]||{}).id;allAccts().forEach(function(a){r[a.id]=(a.kind==="card"?-1:1)*(parseFloat(a.start)||0);});
 var ord=S.tx.slice().filter(function(t){return !upto||t.date<=upto;}).sort(function(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;var ka=(a.type==="expense"&&a.pf&&!a.ff)?1:0,kb=(b.type==="expense"&&b.pf&&!b.ff)?1:0;if(ka!==kb)return ka-kb;return a.id<b.id?-1:a.id>b.id?1:0;});
 ord.forEach(function(t){
 if(t.type==="income"||t.type==="interest"){if(r[t.acct]!==undefined)r[t.acct]+=t.amt;}
@@ -1171,7 +1172,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29g",busy=false;
+(function(){var APP_BUILD="2026-11-29h",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
