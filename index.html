@@ -240,12 +240,12 @@ h2{display:block;text-align:center;justify-content:center}
 <div class="stats" style="margin-top:10px"><div class="stat"><small>Left to pay</small><b id="bLeft">$0.00</b></div><div class="stat"><small>Paid this month</small><b id="bPaid">$0.00</b></div></div>
 <div id="bList" style="margin-top:10px"></div>
 
-<div id="bScopeRow" style="margin-top:8px"><label>Apply to</label><select id="bScope"><option value="all">Every month from this one on</option><option value="month">Only the month shown</option></select></div><div id="bMgr"></div>
+<div id="bMgr"></div>
 <button class="p" id="addBillBtn" style="margin-top:10px">+ Add bill</button>
 <div id="bForm" style="display:none;border-top:1px solid var(--bd);margin-top:10px;padding-top:10px">
 <div id="bMode" class="hint" style="display:none"></div>
 <div class="row"><div><label>Bill name</label><input type="text" id="bn" placeholder="Rent"></div><div><label>Amount</label><input type="number" id="ba" inputmode="decimal" step="0.01" placeholder="0.00"></div></div>
-<div class="row" style="margin-top:8px"><div><label>How often</label><select id="bF"><option value="monthly">Monthly</option><option value="biweekly">Every 2 weeks</option><option value="semi">Every 6 months</option><option value="annual">Every year</option></select></div><div id="bDayWrap"><label>Due day of month</label><input type="number" id="bd" inputmode="numeric" min="1" max="31" placeholder="1 to 31"></div><div id="bStartWrap" style="display:none"><label>First due date</label><input type="date" id="bsd"></div></div>
+<div class="row" style="margin-top:8px"><div><label>How often</label><select id="bF"><option value="monthly">Monthly</option><option value="biweekly">Every 2 weeks</option><option value="semi">Every 6 months</option><option value="annual">Every year</option><option value="once">Just once</option></select></div><div id="bDayWrap"><label>Due day of month</label><input type="number" id="bd" inputmode="numeric" min="1" max="31" placeholder="1 to 31"></div><div id="bStartWrap" style="display:none"><label>First due date</label><input type="date" id="bsd"></div></div>
 <div class="row" style="margin-top:8px"><div><label>Category</label><select id="bcat"></select></div></div>
 <div class="row" style="margin-top:8px"><div><label>Paid from</label><select id="bA"></select></div></div>
 <button class="p" id="bsave">Add bill</button>
@@ -295,6 +295,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"Bills no longer have an Apply to choice. A bill can also be set to Just once, for a single due date."},
 {d:"2026-11-29",t:"Remove and cancel buttons are red on every page."},
 {d:"2026-11-29",t:"Bills can be removed from this month only or from this month on, and can be added as this month only or every month from this one on."},
 {d:"2026-11-29",t:"When you add a budget you can choose Every month from this one on, or Only the month shown."},
@@ -460,6 +461,7 @@ function billActive(b,ym){if(S.billSkip&&S.billSkip[ym]&&S.billSkip[ym].indexOf(
 function occurrences(b,ym){
 if(!billActive(b,ym))return [];
  var f=b.freq||"monthly";
+ if(f==="once")return (b.start||"").slice(0,7)===ym?[b.start]:[];
  if(f==="monthly")return [bdate(ym,b.day)];
  var st=b.start||today;
  if(f==="biweekly"){var out=[];var y=+ym.slice(0,4),mo=+ym.slice(5,7);var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+new Date(y,mo,0).getDate()).slice(-2));var n=dn(st);
@@ -474,7 +476,7 @@ function billManual(t){if(t.type!=="expense"||t.billId)return false;var n=(t.not
 function billTx(b,due){for(var i=0;i<S.tx.length;i++){var t=S.tx[i];if(t.billId!==b.id)continue;if(t.billDue?t.billDue===due:(!t.billDue&&t.billMonth===due.slice(0,7)))return t;}
  var mn=(b.name||"").trim().toLowerCase(),ym=due.slice(0,7);for(var k=0;k<S.tx.length;k++){var u=S.tx[k];if(!u.billId&&u.type==="expense"&&(u.note||"").trim().toLowerCase()===mn&&u.date.slice(0,7)===ym)return u;}return null;}
 function fundAccId(){var f=S.accts.filter(function(a){return a.kind==="fund";})[0];return f?f.id:(S.accts[0]||{}).id;}
-function bfTog(){var m=$("bF").value==="monthly";$("bDayWrap").style.display=m?"":"none";$("bStartWrap").style.display=m?"none":"";}
+function bfTog(){var m=$("bF").value==="monthly";$("bDayWrap").style.display=m?"":"none";$("bStartWrap").style.display=m?"none":"";var lb=$("bStartWrap").querySelector("label");if(lb)lb.textContent=$("bF").value==="once"?"Due date":"First due date";}
 var FSHEET={};
 function openFormSheet(key,formId,title){if(FSHEET[key])return;var f=$(formId);if(!f)return;f.style.display="";var ov=document.createElement("div");ov.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px";
  var box=document.createElement("div");box.style.cssText="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:360px;width:100%;max-height:85vh;overflow:auto";
@@ -485,9 +487,9 @@ function closeFormSheet(key){var s=FSHEET[key];if(!s)return;var f=$(s.id);if(f&&
 function restoreBillForm(){closeFormSheet("bills");}
 function openBillSheet(title){openFormSheet("bills","bForm",title);}
 function fillBCat(v){var s=$("bcat");s.innerHTML="";var mk=function(c,p){var o=document.createElement("option");o.value=o.textContent=c;p.appendChild(o);};if(S.secs.length){groups().forEach(function(g){var og=document.createElement("optgroup");og.label=g[0];g[1].forEach(function(c){mk(c,og);});s.appendChild(og);});}else CATS.forEach(function(c){mk(c,s);});var all=[].map.call(s.options,function(o){return o.value;});s.value=v&&all.indexOf(v)>-1?v:(all.indexOf("Misc")>-1?"Misc":(all[0]||""));}
-function bformReset(){fillBCat("Misc");restoreBillForm();$("bn").value="";$("ba").value="";$("bd").value="";$("bsd").value="";$("bF").value="monthly";$("bF").disabled=false;bfTog();BEDIT=null;$("bScopeRow").style.display="";$("bScope").value="all";$("bsave").textContent="Add bill";$("bcan").style.display="none";$("bMode").style.display="none";}
-function bformLoad(b,mode,ym){BEDIT={id:b.id,ym:ym};var openedNow=!FSHEET["bills"];var base=S.bills.filter(function(z){return z.id===b.id;})[0]||b;$("bn").value=b.name;$("ba").value=String(b.amt);$("bd").value=String(b.day||base.day||"");$("bsd").value=base.start||"";$("bF").value=base.freq||"monthly";$("bA").value=String(b.acct||fundAccId());fillBCat(base.cat||b.cat||"Misc");$("bScopeRow").style.display="";$("bScope").value=mode==="month"?"month":"all";$("bcan").style.display="";bScopeTog();if(openedNow)openBillSheet("Edit bill");}
-function bScopeTog(){if(BEDIT===null){$("bMode").style.display="none";return;}var m=$("bScope").value==="month";var ml=new Date((BEDIT?BEDIT.ym:BMON)+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});$("bF").disabled=m;bfTog();var md=$("bMode");md.style.display="";md.textContent=m?"Changing "+ml+" only. Other months keep their amounts.":"Changing this month and every month after. Earlier months keep their amounts.";$("bsave").textContent=m?"Save for "+ml:"Save from this month on";}
+function bformReset(){fillBCat("Misc");restoreBillForm();$("bn").value="";$("ba").value="";$("bd").value="";$("bsd").value="";$("bF").value="monthly";$("bF").disabled=false;bfTog();BEDIT=null;$("bsave").textContent="Add bill";$("bcan").style.display="none";$("bMode").style.display="none";}
+function bformLoad(b,mode,ym){BEDIT={id:b.id,ym:ym};var openedNow=!FSHEET["bills"];var base=S.bills.filter(function(z){return z.id===b.id;})[0]||b;$("bn").value=b.name;$("ba").value=String(b.amt);$("bd").value=String(b.day||base.day||"");$("bsd").value=base.start||"";$("bF").value=base.freq||"monthly";$("bA").value=String(b.acct||fundAccId());fillBCat(base.cat||b.cat||"Misc");$("bcan").style.display="";bScopeTog();if(openedNow)openBillSheet("Edit bill");}
+function bScopeTog(){if(BEDIT===null){$("bMode").style.display="none";return;}var m=false;var ml=new Date((BEDIT?BEDIT.ym:BMON)+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});$("bF").disabled=m;bfTog();var md=$("bMode");md.style.display="";md.textContent=m?"Changing "+ml+" only. Other months keep their amounts.":"Changing this month and every month after. Earlier months keep their amounts.";$("bsave").textContent=m?"Save for "+ml:"Save from this month on";}
 function bSTog(){}
 function renderBills(){
  var ym=BMON;var rows=[];
@@ -746,14 +748,13 @@ $("mtoday").onclick=function(){$("month").value=today.slice(0,7);$("month").onch
 $("bsave").onclick=function(){var nm=$("bn").value.trim(),am=parseFloat($("ba").value),fq=$("bF").value,dy=parseInt($("bd").value,10),sd=$("bsd").value;
  if(!nm){$("bn").focus();return;}if(!(am>0)){$("ba").focus();return;}
  if(fq==="monthly"){if(!(dy>=1&&dy<=31)){$("bd").focus();return;}}else{if(!/^\d{4}-\d{2}-\d{2}$/.test(sd)){$("bsd").focus();return;}}
- var monthOnly=BEDIT!==null&&$("bScope").value==="month";
+ var monthOnly=false;
  var vals={name:nm,amt:Math.round(am*100)/100,acct:Number($("bA").value)||fundAccId(),cat:$("bcat").value||"Misc"};
  if(BEDIT!==null&&monthOnly){var ov={name:vals.name,amt:vals.amt,acct:vals.acct,cat:vals.cat};if(fq==="monthly")ov.day=dy;S.billOv[BEDIT.ym]=S.billOv[BEDIT.ym]||{};S.billOv[BEDIT.ym][BEDIT.id]=ov;}
  else if(BEDIT!==null){vals.freq=fq;if(fq==="monthly")vals.day=dy;else vals.start=sd;var eb=S.bills.filter(function(z){return z.id===BEDIT.id;})[0];if(eb){var rec=Object.assign({from:BEDIT.ym},vals);if(fq==="monthly")delete rec.start;else delete rec.day;eb.hist=(eb.hist||[]).filter(function(h){return h.from<BEDIT.ym;});eb.hist.push(rec);}}
- else{vals.freq=fq;if(fq==="monthly")vals.day=dy;else vals.start=sd;var nb=Object.assign({id:Date.now(),cat:"Misc",from:BMON},vals);if($("bScope").value==="month")nb.end=nextYm(BMON);S.bills.push(nb);}
+ else{vals.freq=fq;if(fq==="monthly")vals.day=dy;else vals.start=sd;var nb=Object.assign({id:Date.now(),cat:"Misc",from:fq==="once"?sd.slice(0,7):BMON},vals);S.bills.push(nb);}
  bformReset();save();render();renderBills();};
 $("bF").onchange=bfTog;
-$("bScope").onchange=bScopeTog;
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".ham"):null;if(!b)return;var mn=$("menu");if(mn.style.display==="none"){buildMenu();mn.style.display="block";}else mn.style.display="none";});
 $("bcan").onclick=function(){bformReset();};
 $("addBillBtn").onclick=function(){bformReset();openBillSheet("Add bill");};
@@ -1169,7 +1170,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29e",busy=false;
+(function(){var APP_BUILD="2026-11-29f",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
