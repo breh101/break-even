@@ -293,7 +293,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <details><summary>What happens when the fund reaches zero?</summary><p>The fund balance now shows 0. Spending that is more than what is left shows as a negative left for the month it is dated in. You can keep recording entries; they count in the month they are dated.</p></details>
 <h3 style="margin:14px 0 4px">Bills and budgets</h3>
 <details><summary>How do I add a bill?</summary><p>Give it a name, amount, category and account, then choose how often it is due: monthly, every 2 weeks, every 6 months, yearly, or once. Monthly bills use a day of the month. The bills calendar shows each due date for the month you are viewing.</p></details>
-<details><summary>What does Mark paid do?</summary><p>It records a matching expense for that due date, so the bill shows as paid and its amount comes out of the account. Tap it again to unmark the bill, which removes that expense.</p></details>
+<details><summary>What does Mark paid do?</summary><p>Tap the circle beside the bill on the bills calendar. A check mark appears, and a matching expense is recorded for that due date, so the amount comes out of the account. Tap the check mark to unmark the bill, which removes that entry.</p></details>
 <details><summary>If I edit a bill, does it change earlier months?</summary><p>No. An edit starts in the month you make it and carries forward. Earlier months keep their amounts. If that month's bill is already marked paid, its paid entry is updated to the new amount.</p></details>
 <details><summary>What are budgets?</summary><p>Monthly spending limits for a category. You can change a budget for only the month you are viewing or from that month onward.</p></details>
 <h3 style="margin:14px 0 4px">Paydays and accounts</h3>
@@ -313,7 +313,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <ol style="padding-left:20px;line-height:1.6;margin:0">
 <li><b>Add your accounts.</b> Add checking accounts, credit cards, and a monthly fund account if you use one. Each account shows its current balance.</li>
 <li><b>Record money in and out.</b> Add income, expenses, and transfers between accounts. Each entry belongs to the month it is dated in, and the overview shows only that month's entries.</li>
-<li><b>Add your bills.</b> Give each bill an amount, account, category and how often it is due. On the bills calendar, mark a bill paid when you pay it. Marking it paid records the expense for you.</li>
+<li><b>Add your bills.</b> Give each bill an amount, account, category and how often it is due. On the bills calendar, tap the circle beside a bill when you pay it. A check mark appears, and the payment is recorded as an entry.</li>
 <li><b>Set your payday.</b> On the bills calendar, choose how you are paid so the app can show paychecks still to come.</li>
 <li><b>Set budgets.</b> Give categories a monthly limit so you can see how much is left to spend.</li>
 <li><b>Use the monthly fund if you want to.</b> Turn it on, set the starting amount for the month, and add money to it as you get paid. Fund balance now is the total left across all months, and This month's left is what is left for the month you are viewing.</li>
@@ -1294,7 +1294,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-30w",busy=false;
+(function(){var APP_BUILD="2026-11-30x",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
