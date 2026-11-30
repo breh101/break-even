@@ -90,7 +90,6 @@ h2{display:block;text-align:center;justify-content:center}
 button.nav:disabled{opacity:.3;cursor:default}
 details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px;color:var(--mut);line-height:1.55}
 @media (min-width:760px){main{max-width:1040px;padding:24px}.tabs{left:50%;right:auto;width:100%;max-width:1040px;transform:translateX(-50%)}}
-@media (min-width:1000px){main{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}main>.card{flex:1 1 calc(50% - 7px);min-width:0;margin-bottom:0}main>.card.wide,main>section{flex:1 1 100%;min-width:0}}
 @media (min-width:1400px){main{max-width:1280px}}
 </style>
 </head>
@@ -1293,7 +1292,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-30n",busy=false;
+(function(){var APP_BUILD="2026-11-30o",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
