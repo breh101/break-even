@@ -788,7 +788,7 @@ $("bsave").onclick=function(){var nm=$("bn").value.trim(),am=parseFloat($("ba").
  var monthOnly=false;
  var vals={name:nm,amt:Math.round(am*100)/100,acct:Number($("bA").value)||fundAccId(),cat:$("bcat").value||"Misc"};
  if(BEDIT!==null&&monthOnly){var ov={name:vals.name,amt:vals.amt,acct:vals.acct,cat:vals.cat};if(fq==="monthly")ov.day=dy;S.billOv[BEDIT.ym]=S.billOv[BEDIT.ym]||{};S.billOv[BEDIT.ym][BEDIT.id]=ov;}
- else if(BEDIT!==null){vals.freq=fq;if(fq==="monthly")vals.day=dy;else vals.start=sd;var eb=S.bills.filter(function(z){return z.id===BEDIT.id;})[0];if(eb){var rec=Object.assign({from:BEDIT.ym},vals);if(fq==="monthly")delete rec.start;else delete rec.day;eb.hist=(eb.hist||[]).filter(function(h){return h.from<BEDIT.ym;});eb.hist.push(rec);}}
+ else if(BEDIT!==null){vals.freq=fq;if(fq==="monthly")vals.day=dy;else vals.start=sd;var eb=S.bills.filter(function(z){return z.id===BEDIT.id;})[0];if(eb){var rec=Object.assign({from:BEDIT.ym},vals);if(fq==="monthly")delete rec.start;else delete rec.day;eb.hist=(eb.hist||[]).filter(function(h){return h.from<BEDIT.ym;});eb.hist.push(rec);S.tx.forEach(function(t){if(t.billId===eb.id&&t.billMonth===BEDIT.ym){t.amt=vals.amt;t.note=vals.name;t.cat=vals.cat;t.acct=vals.acct;}});}}
  else{vals.freq=fq;if(fq==="monthly")vals.day=dy;else vals.start=sd;var nb=Object.assign({id:Date.now(),cat:"Misc",from:fq==="once"?sd.slice(0,7):BMON},vals);S.bills.push(nb);}
  bformReset();save();render();renderBills();};
 $("bF").onchange=bfTog;
@@ -1243,7 +1243,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-30h",busy=false;
+(function(){var APP_BUILD="2026-11-30i",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
