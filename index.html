@@ -88,11 +88,12 @@ h2{display:block;text-align:center;justify-content:center}
 .hwrap .ham{position:absolute;left:0;top:0;width:26px;height:26px;padding:0;font-size:13px;line-height:1;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .snaphide{display:none!important}
 button.nav:disabled{opacity:.3;cursor:default}
+details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px;color:var(--mut);line-height:1.55}
 </style>
 </head>
 <body>
 <main>
-<div id="landing" style="display:none;position:fixed;inset:0;z-index:150;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center"><img src="apple-touch-icon.png" alt="" width="120" height="120" style="border-radius:28px;box-shadow:0 14px 30px rgba(0,0,0,.22);animation:bfloat 3.2s ease-in-out infinite"><h1 style="font-size:34px;margin:18px 0 6px">Break Even</h1><p style="color:var(--mut);max-width:300px;line-height:1.5;margin:0">Track your spending, bills and budgets, and see what you can really spend before payday.</p><button class="p" id="landSignIn" style="width:100%;max-width:280px;margin-top:22px">Sign in</button><button id="landCreate" style="width:100%;max-width:280px;margin-top:10px;background:none;color:var(--ac);border:1px solid var(--ac);border-radius:10px;padding:10px;font-size:15px;font-weight:600;cursor:pointer">Create account</button><button id="landSample" style="width:100%;max-width:280px;margin-top:10px;background:none;color:var(--mut);border:0;padding:10px;font-size:15px;cursor:pointer;text-decoration:underline">Try sample budget</button></div>
+<div id="landing" style="display:none;position:fixed;inset:0;z-index:150;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center"><img src="apple-touch-icon.png" alt="" width="120" height="120" style="border-radius:28px;box-shadow:0 14px 30px rgba(0,0,0,.22);animation:bfloat 3.2s ease-in-out infinite"><h1 style="font-size:34px;margin:18px 0 6px">Break Even</h1><p style="color:var(--mut);max-width:300px;line-height:1.5;margin:0">Track your spending, bills and budgets, and see what you can really spend before payday.</p><button class="p" id="landSignIn" style="width:100%;max-width:280px;margin-top:22px">Sign in</button><button id="landCreate" style="width:100%;max-width:280px;margin-top:10px;background:none;color:var(--ac);border:1px solid var(--ac);border-radius:10px;padding:10px;font-size:15px;font-weight:600;cursor:pointer">Create account</button><button id="landSample" style="width:100%;max-width:280px;margin-top:10px;background:none;color:var(--mut);border:0;padding:10px;font-size:15px;cursor:pointer;text-decoration:underline">Try sample budget</button><button id="landHow" style="width:100%;max-width:280px;margin-top:4px;background:none;color:var(--mut);border:0;padding:10px;font-size:15px;cursor:pointer;text-decoration:underline">How to use</button></div>
 <div id="demoBanner" style="display:none;background:var(--gold);color:#000;text-align:center;padding:6px 8px;font-size:13px;font-weight:600">Sample data · personal information hidden <button id="demoExit" style="margin-left:6px;background:none;border:1px solid #000;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600;cursor:pointer">Exit sample</button></div>
 <div class="top"><span aria-hidden="true" style="width:40px;flex:none"></span><div class="tbrand"><h1 id="ptitle">Break Even</h1></div><button class="ibtn" id="bellBtn" aria-label="Notifications" style="position:relative">🔔<span id="bellDot" style="display:none;position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e53935"></span></button></div>
 <div class="menu" id="menu" style="display:none"></div>
@@ -277,6 +278,47 @@ button.nav:disabled{opacity:.3;cursor:default}
 </div>
 <div class="card"><h2>Updates</h2><div id="updList"></div></div>
 <div class="card"><h2>Notifications</h2><button class="p" id="seeUpd" style="width:100%;margin-bottom:8px">See all app updates</button><div style="margin-bottom:8px"><button class="rm" id="noteClear" style="width:auto">Clear all</button></div><div id="noteList"></div></div>
+<div class="card"><h2>Help</h2><p style="color:var(--mut);margin:0 0 10px">Short answers to common questions, and a step-by-step guide to the whole app.</p><button class="p" id="helpFaq" style="width:100%;margin-bottom:8px">Frequently asked questions</button><button class="p" id="helpHow" style="width:100%">How to use Break Even</button></div>
+<div class="card"><h2>Frequently asked questions</h2><button class="rm" id="faqBack" style="width:auto;margin-bottom:10px">Back to More</button>
+<h3 style="margin:8px 0 4px">Balances and months</h3>
+<details><summary>Why does each month show different account balances?</summary><p>Each month shows where an account stood at the end of that month: every entry dated on or before its last day. Entries dated in a later month never change an earlier month. Entries dated in a month carry forward into every month after it.</p></details>
+<details><summary>What does Current balance mean?</summary><p>It is the latest balance of each account, counting every entry you have recorded, including entries dated in later months. Use it to see what you have right now after everything already scheduled.</p></details>
+<details><summary>I recorded something for next month. Does this month change?</summary><p>No. An entry dated next month only changes next month and the months after it. Current balance and net worth still count it, because they use everything recorded so far.</p></details>
+<h3 style="margin:14px 0 4px">Monthly fund</h3>
+<details><summary>What is the monthly fund?</summary><p>It is money you set aside now for next month's spending. Money you put into the fund is shown as Added for next month. Spending from the fund is recorded as fund spending, and it reduces the fund as you go. Turn it on when you want the fund shown.</p></details>
+<details><summary>What do the fund numbers mean?</summary><p><b>Fund balance when you started</b> is the amount the fund began the month with. You can set it for each month.<br><b>Added for next month</b> is what you put into the fund in this month.<br><b>This month's left</b> is the starting amount, plus money carried in from earlier months, minus fund spending dated in this month. If it is negative, you spent more from the fund this month than it held.<br><b>Fund balance now</b> is the fund's running total across all months: the starting amount, plus everything put in, minus everything spent from it. Net worth uses this number.</p></details>
+<details><summary>I paid next month's bill from the fund this month. What happens?</summary><p>Fund spending lowers Fund balance now no matter which month it is dated in, so you always see what is really left. It lowers a month's left only when it is dated in that month. So a payment dated this month reduces this month's left, and next month's left starts from the amount carried forward.</p></details>
+<details><summary>What happens when the fund reaches zero?</summary><p>The fund balance now shows 0. Spending that is more than what is left shows as a negative left for the month it is dated in. You can keep recording entries; they count in the month they are dated.</p></details>
+<h3 style="margin:14px 0 4px">Bills and budgets</h3>
+<details><summary>How do I add a bill?</summary><p>Give it a name, amount, category and account, then choose how often it is due: monthly, every 2 weeks, every 6 months, yearly, or once. Monthly bills use a day of the month. The bills calendar shows each due date for the month you are viewing.</p></details>
+<details><summary>What does Mark paid do?</summary><p>It records a matching expense for that due date, so the bill shows as paid and its amount comes out of the account. Tap it again to unmark the bill, which removes that expense.</p></details>
+<details><summary>If I edit a bill, does it change earlier months?</summary><p>No. An edit starts in the month you make it and carries forward. Earlier months keep their amounts. If that month's bill is already marked paid, its paid entry is updated to the new amount.</p></details>
+<details><summary>What are budgets?</summary><p>Monthly spending limits for a category. You can change a budget for only the month you are viewing or from that month onward.</p></details>
+<h3 style="margin:14px 0 4px">Paydays and accounts</h3>
+<details><summary>How do I set my payday?</summary><p>On the bills calendar, choose how you are paid: every 2 weeks (pick a weekday and the next payday is set from it), twice a month (pick two dates), or monthly (pick one date). The calendar uses this to show paychecks still to come.</p></details>
+<details><summary>How do credit cards work?</summary><p>A credit card account shows what you owe. Card purchases add to what you owe, and recording a payment reduces it. Net worth subtracts what you owe on cards.</p></details>
+<details><summary>Can I go back before November 2026?</summary><p>No. The app starts in November 2026, so the previous-month arrows stop there on both the overview and bills pages.</p></details>
+<h3 style="margin:14px 0 4px">Net worth</h3>
+<details><summary>What goes into net worth?</summary><p>Your accounts at their current balances, including the monthly fund's fund balance now. Add items for investments or other assets, and debts you owe. Investments and debts use the balances you enter for them.</p></details>
+<h3 style="margin:14px 0 4px">Your data</h3>
+<details><summary>Where is my data kept?</summary><p>Without signing in, your data stays on this device. Signing in keeps it with your account so you can use it on other devices. Cloud sign-in is on the More page.</p></details>
+<details><summary>How do I make a backup?</summary><p>Use the Backup section on the More page.</p></details>
+<details><summary>What is App lock?</summary><p>On the More page you can require a PIN or Face ID to open the app, where your device supports it.</p></details>
+<details><summary>What are the notifications?</summary><p>The bell on the overview lists app notices. At the end of each month the app saves a snapshot of that month so it stays the same later, and it can send a notification when the snapshot is saved, if you allow notifications.</p></details>
+<details><summary>What is the sample budget?</summary><p>Try sample budget loads example data without your information, so you can look around. Exit sample returns you to your own data.</p></details>
+</div>
+<div class="card"><h2>How to use Break Even</h2><button class="rm" id="howBack" style="width:auto;margin-bottom:10px">Back</button>
+<ol style="padding-left:20px;line-height:1.6;margin:0">
+<li><b>Add your accounts.</b> Add checking accounts, credit cards, and a monthly fund account if you use one. Each account shows its current balance.</li>
+<li><b>Record money in and out.</b> Add income, expenses, and transfers between accounts. Each entry belongs to the month it is dated in, and the overview shows only that month's entries.</li>
+<li><b>Add your bills.</b> Give each bill an amount, account, category and how often it is due. On the bills calendar, mark a bill paid when you pay it. Marking it paid records the expense for you.</li>
+<li><b>Set your payday.</b> On the bills calendar, choose how you are paid so the app can show paychecks still to come.</li>
+<li><b>Set budgets.</b> Give categories a monthly limit so you can see how much is left to spend.</li>
+<li><b>Use the monthly fund if you want to.</b> Turn it on, set the starting amount for the month, and add money to it as you get paid. Fund balance now is the total left across all months, and This month's left is what is left for the month you are viewing.</li>
+<li><b>Check net worth.</b> Net worth adds your accounts and the fund's balance now, adds any investments or assets you enter, and subtracts debts and credit cards.</li>
+<li><b>Move between months.</b> Use the arrows to see each month. You can't go back before November 2026.</li>
+<li><b>Keep your data safe.</b> Sign in to keep your data with your account, make backups from the More page, and turn on App lock if you want the app locked.</li>
+</ol></div>
 <div class="card"><h2>Sign out</h2><div id="soBox"></div></div>
 </main>
 <nav class="tabs" id="tabs"></nav>
@@ -294,6 +336,7 @@ var UPDATES=[
 {d:"2026-11-30",t:"Each account shows its latest balance, including prepaid amounts from later months. Totals for the month you are viewing do not change."},
 {d:"2026-11-30",t:"Net worth includes prepaid amounts from later months, so it always shows your latest balances."},
 {d:"2026-11-29",t:"The payday can be biweekly on a chosen day of the week, semi-monthly on two days of the month, or monthly on one day of the month."},
+{d:"2026-11-30",t:"New Help on the More page: frequently asked questions and a step-by-step guide. The start screen also has a How to use button."},
 {d:"2026-11-29",t:"You can change your payday on the bills calendar. Paydays repeat every 2 weeks from the date you choose."},
 {d:"2026-11-29",t:"The monthly fund account uses the same layout as the other accounts."},
 {d:"2026-11-29",t:"Checking accounts use the same layout as credit cards: centered name and type, the balance on the Current Balance line, and Remove account at the bottom."},
@@ -855,7 +898,7 @@ migratePf();migrateFf();migrateMvFund();buildAcc();tog();render();
 (function(){var keep=function(fn){return function(){var y=window.scrollY||0;try{return fn.apply(this,arguments);}finally{try{window.scrollTo(0,y);}catch(e){}}};};
  render=keep(render);renderBills=keep(renderBills);buildAcc=keep(buildAcc);buildCats=keep(buildCats);renderVB=keep(renderVB);buildPlan=keep(buildPlan);})();
 var PAGES=[["home","Overview"],["bills","Bills"],["cats","Categories"],["nw","Net worth"],["backup","More"],["updates","Updates"],["notes","Notifications"]];
-var CPMAP={"Sign out":"backup","Updates":"updates","Notifications":"notes","Account":"backup","Net worth":"nw","Monthly Overview":"home","Accounts":"home","Entries":"home","Backup":"backup","App lock":"backup","Cloud sign-in":"backup","Categories":"cats","Monthly plan":"gone","Spending breakdown":"gone"};
+var CPMAP={"Help":"backup","Frequently asked questions":"faq","How to use Break Even":"howto","Sign out":"backup","Updates":"updates","Notifications":"notes","Account":"backup","Net worth":"nw","Monthly Overview":"home","Accounts":"home","Entries":"home","Backup":"backup","App lock":"backup","Cloud sign-in":"backup","Categories":"cats","Monthly plan":"gone","Spending breakdown":"gone"};
 function cardPage(c){var hh=c.querySelector("h2");var t="";if(hh){[].forEach.call(hh.childNodes,function(n){if(n.nodeType===3)t+=n.textContent;});t=t.trim();}return CPMAP[t]||"gone";}
 var cur="home";
 function buildMenu(){var mn=$("menu");mn.innerHTML="";PAGES.filter(function(g){return MENUP.indexOf(g[0])>-1;}).forEach(function(g){var b=document.createElement("button");b.className="mi"+(g[0]===cur?" on":"");b.textContent=g[1];b.onclick=function(){showPage(g[0]);};mn.appendChild(b);});}
@@ -1006,6 +1049,7 @@ $("bp").onclick=function(){$("mp").onclick();};
 $("bnx").onclick=function(){$("mn").onclick();};
 buildCats();var sp0="home";try{sp0=sessionStorage.getItem("be-page")||"home";}catch(e){}if(!PAGES.some(function(g){return g[0]===sp0;}))sp0="home";buildTabs();showPage(sp0);
 booting=false;
+try{$("landHow").onclick=function(){$("landing").style.display="none";showPage("howto");};$("helpFaq").onclick=function(){showPage("faq");};$("helpHow").onclick=function(){showPage("howto");};$("faqBack").onclick=function(){showPage("backup");};$("howBack").onclick=function(){showPage("home");};}catch(e){}
 try{if(DEMO)$("demoBanner").style.display="";$("landing").style.display=(!UID&&!DEMO)?"flex":"none";$("landSignIn").onclick=function(){sbModal("in");};$("landCreate").onclick=function(){sbModal("up");};$("landSample").onclick=function(){try{localStorage.setItem("be-demo","1");localStorage.removeItem("expense-tracker-demo-v1");}catch(e){}location.reload();};$("demoExit").onclick=function(){try{localStorage.setItem("be-demo","0");}catch(e){}location.reload();};}catch(e){}
 var CL={ref:null,busy:false,dirty:false,t:null};
 function cmsg(s){$("cloud").textContent=s;var lw=$("loadWarn");if(lw)lw.style.display=/isn.t available|unavailable/i.test(s)?"":"none";var sp=$("syncPill");if(sp)sp.style.display=/checking|saving/i.test(s)?"":"none";}
@@ -1243,7 +1287,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-30i",busy=false;
+(function(){var APP_BUILD="2026-11-30j",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
