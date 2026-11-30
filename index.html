@@ -291,6 +291,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-30",t:"Net worth includes prepaid amounts from later months, so it always shows your latest balances."},
 {d:"2026-11-29",t:"The payday can be biweekly on a chosen day of the week, semi-monthly on two days of the month, or monthly on one day of the month."},
 {d:"2026-11-29",t:"You can change your payday on the bills calendar. Paydays repeat every 2 weeks from the date you choose."},
 {d:"2026-11-29",t:"The monthly fund account uses the same layout as the other accounts."},
@@ -878,7 +879,7 @@ var cn=document.createElement("button");cn.className="rm";cn.textContent="Cancel
 sv.onclick=function(){var nm=nin.value.trim();var a=parseFloat(bin.value);if(!nm||isNaN(a))return;it.name=nm;it.type=tsel.value;it.snaps=it.snaps.filter(function(x){return x.d!==t;});it.snaps.push({d:t,amt:a});save();ov.remove();nwRender();};
 cn.onclick=function(){ov.remove();};
 row.appendChild(sv);row.appendChild(cn);bx.appendChild(row);ov.appendChild(bx);document.body.appendChild(ov);nin.focus();}
-function nwRender(){var items=nwItems(),t=todayStr(),now=nwAt(t);var tot=$("nwTot");tot.textContent=$$(now.net);tot.className=now.net<0?"neg":"pos";
+function nwRender(){var items=nwItems(),t=todayStr(),now=nwAt("9999-12-31");var tot=$("nwTot");tot.textContent=$$(now.net);tot.className=now.net<0?"neg":"pos";
 $("nwNote").textContent="Checking "+$$(now.cash)+" + investments and other assets "+$$(now.assets)+" − debts and credit cards "+$$(now.debts)+". Accounts follow your transactions; investments and debts follow the balances you enter.";
 var ds={};ds[t]=1;items.forEach(function(it){it.snaps.forEach(function(x){ds[x.d]=1;});});
 var pts=Object.keys(ds).sort().map(function(d){return {d:d,v:nwAt(d).net};});
@@ -1239,7 +1240,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29zk",busy=false;
+(function(){var APP_BUILD="2026-11-30a",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
