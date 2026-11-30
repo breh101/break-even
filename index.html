@@ -290,6 +290,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The fund starting balance is set for each month. Changing it in one month no longer changes the others. A month without its own starting balance continues from the last month that has one."},
 {d:"2026-11-29",t:"Account balances, the fund and the net worth on the home screen only count entries up to the month you are viewing. Later months no longer change an earlier month."},
 {d:"2026-11-29",t:"The See Last Month's Snapshot reminder also sends a phone notification when notifications are allowed. Entries only show for the month you are viewing, and viewing a past month no longer hides the month buttons."},
 {d:"2026-11-29",t:"Each finished month has a snapshot of the overview and bills pages that does not change. A See Last Month's Snapshot notification is sent at the start of each month."},
@@ -407,7 +408,7 @@ fixOrder();
 save();
 function planFor(ym){if(S.plans[ym])return S.plans[ym];var ks=Object.keys(S.plans).sort(),src=null;ks.forEach(function(k){if(k<ym)src=S.plans[k];});if(!src&&ks.length)src=S.plans[ks[0]];return {items:Object.assign({},src?src.items:{}),inc:src?src.inc:""};}
 function editPlan(){if(!S.plans[PM])S.plans[PM]=planFor(PM);return S.plans[PM];}
-function loadPlanInputs(){var p=planFor(PM);try{$("pmLabel").textContent=new Date(PM+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}Object.keys(pinp).forEach(function(c){pinp[c].value=p.items[c]||"";});$("pin").value=p.inc||"";}
+function loadPlanInputs(){var p=planFor(PM);$("fs").value=fsShown(PM);try{$("pmLabel").textContent=new Date(PM+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}Object.keys(pinp).forEach(function(c){pinp[c].value=p.items[c]||"";});$("pin").value=p.inc||"";}
 function applyOrder(){S.order.forEach(function(i){main.appendChild(cards[i]);});}
 function fixOrder(){var o=S.order;if(Array.isArray(o)&&o.length<cards.length&&o.every(function(x){return typeof x==="number"&&x>=0&&x<cards.length;})){cards.forEach(function(c,i){if(o.indexOf(i)<0)o.push(i);});}if(!Array.isArray(o)||o.length!==cards.length||o.some(function(x){return typeof x!=="number"||x<0||x>=cards.length;}))o=cards.map(function(c,i){return i;});S.order=o;}
 
@@ -632,7 +633,7 @@ psub={};groups(planOK).forEach(function(g){if(g[0]&&g[1].length){var sh=document
 $("fs").value=S.fs;$("ft").value=S.ft;$("pmon").value=PM;loadPlanInputs();
 
 function setMonth(ym){var ml=$("bmLabel"),vis=!!(ml&&ml.offsetParent),before=vis?ml.getBoundingClientRect().top:0;BMON=ym;PM=ym;$("month").value=ym;try{$("pmon").value=ym;}catch(e){}render();renderBills();loadPlanInputs();if(vis){var d=ml.getBoundingClientRect().top-before;if(d)try{window.scrollTo(0,(window.scrollY||0)+d);}catch(e){}}}
-function fundOn(){if(S.fundOn!==undefined)return !!S.fundOn;return !!(parseFloat(S.fs)||S.fpp!==undefined||(S.tx||[]).some(function(t){return t.type==="fund"||t.ff||t.fi||t.fundAmt!=null;})||Object.keys(S.fundCats||{}).length>0);}
+function fundOn(){if(S.fundOn!==undefined)return !!S.fundOn;return !!(parseFloat(S.fs)||Object.keys(S.fsM||{}).length>0||S.fpp!==undefined||(S.tx||[]).some(function(t){return t.type==="fund"||t.ff||t.fi||t.fundAmt!=null;})||Object.keys(S.fundCats||{}).length>0);}
 var FUNDOPT={};
 function applyFundVis(){var on=fundOn();document.body.classList.toggle("nofund",!on);var fc=$("fundOnChk");if(fc)fc.checked=on;var ts=$("type");if(!ts)return;var o=ts.querySelector('option[value="fund"]');if(!on){if(ts.value==="fund")ts.value="expense";if(o){FUNDOPT.node=o;FUNDOPT.next=o.nextSibling;ts.removeChild(o);}}else if(!o&&FUNDOPT.node){ts.insertBefore(FUNDOPT.node,FUNDOPT.next&&FUNDOPT.next.parentNode===ts?FUNDOPT.next:null);FUNDOPT.node=null;}}
 function render(){
@@ -785,7 +786,7 @@ $("pin").oninput=function(){editPlan().inc=this.value;save();render();};
 $("bwIn").oninput=function(){S.bw=this.value;save();render();};
 $("fpIn").oninput=function(){S.fpp=this.value;save();render();};
 $("fundOnChk").onchange=function(){S.fundOn=this.checked;save();render();};
-$("fs").oninput=function(){S.fs=this.value;save();render();};
+$("fs").oninput=function(){S.fsM=S.fsM||{};S.fsM[PM]=this.value;save();render();};
 $("ft").oninput=function(){S.ft=this.value;save();render();};
 var EID=null,SP=[];
 function setToday(f){var n=new Date(),d=new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10);if(f||$("date").value===today)$("date").value=d;today=d;}
@@ -898,8 +899,10 @@ function setupHams(){var first={};cards.forEach(function(c){var p=cardPage(c);if
  var pb=$("pageBills");var bc=pb?[].filter.call(pb.children,function(n){return n.classList&&n.classList.contains("card");})[0]:null;if(bc)first.bills=bc;
  Object.keys(first).forEach(function(p){var c=first[p];var h2=c.querySelector("h2");if(!h2||h2.parentNode!==c)return;var w=document.createElement("div");w.className="hwrap";c.insertBefore(w,h2);w.appendChild(h2);var b=document.createElement("button");b.className="ham";b.setAttribute("aria-label","Menu");b.textContent="\u2630";w.appendChild(b);});
 }
-function fsplit(ym){if(!fundOn())return {left:0,add:0};var op=parseFloat(S.fs)||0,sf=0,ad=0,le=0;S.tx.forEach(function(t){var tm=t.date.slice(0,7),dep=t.type==="fund",fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(tm,1):tm;if(tgt<ym)op+=t.amt;else if(tgt===ym)le+=t.amt;return;}
-if(!dep&&!fx&&!fe&&!fm)return;if(tm<ym){if(!(fx||fm))op+=t.amt;}else if(tm===ym){if(dep)ad+=t.amt;else if(fe)le+=t.amt;else sf+=fxa;}});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
+function fsBaseKey(ym){var ks=Object.keys(S.fsM||{}).filter(function(k){return k<=ym;}).sort();return ks.length?ks[ks.length-1]:null;}
+function fsShown(ym){if(S.fsM&&S.fsM[ym]!==undefined)return S.fsM[ym];return fsBaseKey(ym)?"":(S.fs||"");}
+function fsplit(ym){if(!fundOn())return {left:0,add:0};var fk=fsBaseKey(ym),op=fk?(parseFloat(S.fsM[fk])||0):(parseFloat(S.fs)||0),sf=0,ad=0,le=0;S.tx.forEach(function(t){var tm=t.date.slice(0,7),dep=t.type==="fund",fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(tm,1):tm;if(tgt<ym){if(!fk||tgt>=fk)op+=t.amt;}else if(tgt===ym)le+=t.amt;return;}
+if(!dep&&!fx&&!fe&&!fm)return;if(tm<ym){if(!(fx||fm)&&(!fk||tm>=fk))op+=t.amt;}else if(tm===ym){if(dep)ad+=t.amt;else if(fe)le+=t.amt;else sf+=fxa;}});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
 function bars(el,map,tot,pl){el.innerHTML="";var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]});
 if(!ks.length){var em=document.createElement("div");em.className="empty";em.textContent="Nothing this month.";el.appendChild(em);return;}
 ks.forEach(function(k){var w=document.createElement("div");w.style.marginBottom="10px";var h2=document.createElement("div");h2.className="bar";var a2=document.createElement("span");a2.textContent=k;var v=document.createElement("span");
@@ -1213,7 +1216,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29v",busy=false;
+(function(){var APP_BUILD="2026-11-29w",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
