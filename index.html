@@ -234,7 +234,7 @@ button.nav:disabled{opacity:.3;cursor:default}
 </div>
 </div>
 <section id="pageBills" style="display:none">
-<div class="card"><h2>Bills Calendar</h2><div id="bCal"></div><div style="text-align:center;margin-top:10px"><label for="payDate" style="font-size:14px;color:var(--mut)">Payday (every 2 weeks)</label><div style="margin-top:4px"><input type="date" id="payDate" style="max-width:200px"></div></div></div>
+<div class="card"><h2>Bills Calendar</h2><div id="bCal"></div><div id="payBox" style="text-align:center;margin-top:10px"><label for="payFreq" style="font-size:14px;color:var(--mut)">Payday schedule</label><div style="margin-top:4px"><select id="payFreq" style="max-width:200px"><option value="biweekly">Biweekly</option><option value="semi">Semi-monthly</option><option value="monthly">Monthly</option></select></div><div id="payWdRow" style="margin-top:6px"><label for="payWd" style="font-size:14px;color:var(--mut)">Day of the week</label><div style="margin-top:4px"><select id="payWd" style="max-width:200px"></select></div></div><div id="payDRow" style="margin-top:6px"><label id="payDLbl" style="font-size:14px;color:var(--mut)">Day of the month</label><div style="margin-top:4px;display:flex;gap:8px;justify-content:center"><select id="payD1" style="max-width:110px"></select><select id="payD2" style="max-width:110px;display:none"></select></div></div></div></div>
 
 <div class="card"><h2>Bills</h2>
 <div class="row" style="flex-wrap:nowrap"><button class="nav" id="bmp" aria-label="Previous month">‹</button><div id="bmLabel" style="flex:1;text-align:center;font-weight:700;align-self:center"></div><button class="nav" id="bmn" aria-label="Next month">›</button></div>
@@ -291,6 +291,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The payday can be biweekly on a chosen day of the week, semi-monthly on two days of the month, or monthly on one day of the month."},
 {d:"2026-11-29",t:"You can change your payday on the bills calendar. Paydays repeat every 2 weeks from the date you choose."},
 {d:"2026-11-29",t:"The monthly fund account uses the same layout as the other accounts."},
 {d:"2026-11-29",t:"Checking accounts use the same layout as credit cards: centered name and type, the balance on the Current Balance line, and Remove account at the bottom."},
@@ -472,7 +473,8 @@ function dn(s){var p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])/86400000;
 function dstr(n){var d=new Date(n*86400000);return d.getUTCFullYear()+"-"+("0"+(d.getUTCMonth()+1)).slice(-2)+"-"+("0"+d.getUTCDate()).slice(-2);}
 function mIdx(ym){return (+ym.slice(0,4))*12+(+ym.slice(5,7)-1);}
 var PAYDAY_START="2026-11-04";
-function paydayKeys(ym){var out={};var y=+ym.slice(0,4),mo=+ym.slice(5,7);var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+new Date(y,mo,0).getDate()).slice(-2));var n=dn(S.payStart||PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}
+function payPlan(){return S.payPlan||{freq:"biweekly",wd:3,d1:1,d2:15};}
+function paydayKeys(ym){var out={};var pp=payPlan();var y=+ym.slice(0,4),mo=+ym.slice(5,7);var last=new Date(y,mo,0).getDate();if(pp.freq==="biweekly"){var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+last).slice(-2));var n=dn(S.payStart||PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}var ds=pp.freq==="semi"?[pp.d1,pp.d2]:[pp.d1];ds.forEach(function(d){var dd=Math.min(+d||1,last);out[ym+"-"+("0"+dd).slice(-2)]=1;});return out;}
 function nextYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){y++;m=1;}return y+"-"+(m<10?"0":"")+m;}
 function vbActive(v,ym){if(S.vbSkip&&S.vbSkip[ym]&&S.vbSkip[ym].indexOf(v.id)>=0)return false;return (!v.start||v.start<=ym)&&(!v.end||ym<v.end);}
 function vbEff(v,ym){var o=S.vbOv&&S.vbOv[ym]?S.vbOv[ym][v.id]:undefined;if(o!=null)return o;var best=null;(v.hist||[]).forEach(function(x){if(x.from<=ym&&(!best||x.from>best.from))best=x;});return best?best.amt:v.amt;}
@@ -514,7 +516,8 @@ function bformReset(){fillBCat("Misc");restoreBillForm();$("bn").value="";$("ba"
 function bformLoad(b,mode,ym){BEDIT={id:b.id,ym:ym};var openedNow=!FSHEET["bills"];var base=S.bills.filter(function(z){return z.id===b.id;})[0]||b;$("bn").value=b.name;$("ba").value=String(b.amt);$("bd").value=String(b.day||base.day||"");$("bsd").value=base.start||"";$("bF").value=base.freq||"monthly";$("bA").value=String(b.acct||fundAccId());fillBCat(base.cat||b.cat||"Misc");$("bcan").style.display="";bScopeTog();if(openedNow)openBillSheet("Edit bill");}
 function bScopeTog(){if(BEDIT===null){$("bMode").style.display="none";return;}var m=false;var ml=new Date((BEDIT?BEDIT.ym:BMON)+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});$("bF").disabled=m;bfTog();var md=$("bMode");md.style.display="";md.textContent=m?"Changing "+ml+" only. Other months keep their amounts.":"Changing this month and every month after. Earlier months keep their amounts.";$("bsave").textContent=m?"Save for "+ml:"Save";}
 function bSTog(){}
-function renderBills(){try{var pd=$("payDate");if(pd&&pd.value!==(S.payStart||PAYDAY_START))pd.value=S.payStart||PAYDAY_START;}catch(e){}
+function payUI(){var pp=payPlan();if(!$("payFreq"))return;$("payFreq").value=pp.freq;$("payWd").value=String(pp.wd);$("payWdRow").style.display=pp.freq==="biweekly"?"":"none";$("payDRow").style.display=pp.freq==="biweekly"?"none":"";$("payD2").style.display=pp.freq==="semi"?"":"none";$("payDLbl").textContent=pp.freq==="semi"?"Days of the month":"Day of the month";$("payD1").value=String(pp.d1);$("payD2").value=String(pp.d2);}
+function renderBills(){try{payUI();}catch(e){}
  var ym=BMON;var rows=[];
  S.bills.map(function(b){return effBill(b,ym);}).forEach(function(b){occurrences(b,ym).forEach(function(due){rows.push({b:b,due:due});});});
  rows.sort(function(x,y){return secRank(x.b.cat||"Misc")-secRank(y.b.cat||"Misc")||(x.due<y.due?-1:x.due>y.due?1:0);});
@@ -751,7 +754,11 @@ $("month").onchange=function(){setMonth($("month").value);};
 $("mp").onclick=function(){if($("month").value){$("month").value=addM($("month").value,-1);$("month").onchange();}};
 $("mn").onclick=function(){if($("month").value){$("month").value=addM($("month").value,1);$("month").onchange();}};
 $("pmon").onchange=function(){if(this.value)setMonth(this.value);};
-$("payDate").onchange=function(){if(this.value&&!isNaN(new Date(this.value+"T12:00:00").getTime())){S.payStart=this.value;save();renderBills();render();}};
+(function(){var wdn=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];wdn.forEach(function(t,i){var o=document.createElement("option");o.value=String(i);o.textContent=t;$("payWd").appendChild(o);});for(var dd=1;dd<=31;dd++){["payD1","payD2"].forEach(function(id){var o=document.createElement("option");o.value=String(dd);o.textContent=String(dd);$(id).appendChild(o);});}})();
+$("payFreq").onchange=function(){S.payPlan=Object.assign({},payPlan(),{freq:this.value});save();payUI();renderBills();render();};
+$("payWd").onchange=function(){var wd=+this.value,n0=dn(todayStr());while(((n0+4)%7)!==wd)n0++;S.payStart=dstr(n0);S.payPlan=Object.assign({},payPlan(),{wd:wd});save();payUI();renderBills();render();};
+$("payD1").onchange=function(){S.payPlan=Object.assign({},payPlan(),{d1:+this.value});save();renderBills();render();};
+$("payD2").onchange=function(){S.payPlan=Object.assign({},payPlan(),{d2:+this.value});save();renderBills();render();};
 $("pp").onclick=function(){setMonth(addM(PM,-1));};
 $("pn").onclick=function(){setMonth(addM(PM,1));};
 $("type").onchange=tog;
@@ -1232,7 +1239,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29zj",busy=false;
+(function(){var APP_BUILD="2026-11-29zk",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
