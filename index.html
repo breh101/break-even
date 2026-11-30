@@ -291,6 +291,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The selected account is shown more simply, with its name and current balance on one line."},
 {d:"2026-11-29",t:"Account settings no longer show Starting balance, Bank balance now or the tracker comparison. The current balance is shown at the top of each account."},
 {d:"2026-11-29",t:"The previous month arrow on the Bills page is greyed out at November 2026."},
 {d:"2026-11-29",t:"The month arrows start at November 2026, so you can no longer go back to earlier months."},
@@ -614,9 +615,9 @@ var PBPLACED=false;var L=$("alist");if($("pBox")&&$("payHome"))$("payHome").appe
 S.accts.forEach(function(a,ai){
 if(String(a.id)!==ap.value){AR[a.id]={e:document.createElement("b"),d:document.createElement("small")};return;}
 var w=document.createElement("div");w.className="ac k-"+(a.kind||"checking");
-var h=document.createElement("div");h.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:6px";
-var n=document.createElement("input");n.type="text";n.value=a.name;n.setAttribute("aria-label","Account name");n.style.cssText="font-weight:700;flex:1 1 100%";n.oninput=function(){a.name=this.value.trim()||"Account";save();fillSel($("acc"));fillSel($("acc2"),true);fillPf();render();};var e=document.createElement("b");
-e.style.flex="1";h.appendChild(n);h.appendChild(e);w.appendChild(h);
+var h=document.createElement("div");h.style.cssText="display:flex;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--bd)";
+var n=document.createElement("input");n.type="text";n.value=a.name;n.setAttribute("aria-label","Account name");n.style.cssText="font-weight:700;font-size:17px;flex:1 1 auto;min-width:0;border:none;background:transparent;padding:4px 0";n.oninput=function(){a.name=this.value.trim()||"Account";save();fillSel($("acc"));fillSel($("acc2"),true);fillPf();render();};var e=document.createElement("b");
+e.style.cssText="flex:none;margin-left:auto;font-size:18px;white-space:nowrap";h.appendChild(n);h.appendChild(e);w.appendChild(h);
 var kr=document.createElement("div");kr.className="row";kr.style.marginTop="6px";var kd=document.createElement("div"),kl=document.createElement("label"),ks=document.createElement("select");kl.textContent="Account type";[["checking","Checking"],["fund","Monthly fund account"],["card","Credit card"]].filter(function(o){return o[0]!=="fund"||fundOn()||a.kind==="fund";}).forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];ks.appendChild(op);});ks.value=a.kind||"checking";ks.onchange=function(){a.kind=this.value;save();buildAcc();render();};kd.appendChild(kl);kd.appendChild(ks);kr.appendChild(kd);w.appendChild(kr);
 
 var d=document.createElement("small");d.style.cssText="color:var(--mut);display:block;margin-top:4px";
@@ -1223,7 +1224,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29zc",busy=false;
+(function(){var APP_BUILD="2026-11-29zd",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
