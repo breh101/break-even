@@ -1050,7 +1050,7 @@ $("bp").onclick=function(){$("mp").onclick();};
 $("bnx").onclick=function(){$("mn").onclick();};
 buildCats();var sp0="home";try{sp0=sessionStorage.getItem("be-page")||"home";}catch(e){}if(!PAGES.some(function(g){return g[0]===sp0;}))sp0="home";buildTabs();showPage(sp0);
 booting=false;
-try{$("landHow").onclick=function(){$("landing").style.display="none";showPage("howto");};$("helpFaq").onclick=function(){showPage("faq");};$("helpHow").onclick=function(){showPage("howto");};$("faqBack").onclick=function(){showPage("backup");};$("howBack").onclick=function(){showPage("home");};}catch(e){}
+var howFromLanding=false;try{$("landHow").onclick=function(){howFromLanding=true;$("landing").style.display="none";showPage("howto");};$("helpFaq").onclick=function(){showPage("faq");};$("helpHow").onclick=function(){showPage("howto");};$("faqBack").onclick=function(){showPage("backup");};$("howBack").onclick=function(){if(howFromLanding){howFromLanding=false;$("landing").style.display="flex";showPage("home");}else{showPage("backup");}};}catch(e){}
 try{if(DEMO)$("demoBanner").style.display="";$("landing").style.display=(!UID&&!DEMO)?"flex":"none";$("landSignIn").onclick=function(){sbModal("in");};$("landCreate").onclick=function(){sbModal("up");};$("landSample").onclick=function(){try{localStorage.setItem("be-demo","1");localStorage.removeItem("expense-tracker-demo-v1");}catch(e){}location.reload();};$("demoExit").onclick=function(){try{localStorage.setItem("be-demo","0");}catch(e){}location.reload();};}catch(e){}
 var CL={ref:null,busy:false,dirty:false,t:null};
 function cmsg(s){$("cloud").textContent=s;var lw=$("loadWarn");if(lw)lw.style.display=/isn.t available|unavailable/i.test(s)?"":"none";var sp=$("syncPill");if(sp)sp.style.display=/checking|saving/i.test(s)?"":"none";}
@@ -1288,7 +1288,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-30k",busy=false;
+(function(){var APP_BUILD="2026-11-30l",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
