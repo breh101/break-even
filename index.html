@@ -868,7 +868,7 @@ function nwItems(){if(!S.nw||!Array.isArray(S.nw.items))S.nw={items:[]};return S
 function r2(n){return Math.round(n*100)/100;}
 function todayStr(){return new Date().toLocaleDateString("en-CA");}
 function nwLatest(it,d){var best=null;it.snaps.forEach(function(x){if(x.d<=d&&(!best||x.d>=best.d))best=x;});return best;}
-function nwAt(d){var r=bal(d),cash=0,cardOwed=0;S.accts.forEach(function(a){if(!a.nwOff){if(a.kind==="card")cardOwed-=r[a.id]||0;else cash+=r[a.id]||0;}});var ta=0,td=0;nwItems().forEach(function(it){var x=nwLatest(it,d);if(!x)return;if(it.type==="debt")td+=x.amt;else ta+=x.amt;});td+=cardOwed;return {cash:r2(cash),assets:r2(ta),debts:r2(td),net:r2(cash+ta-td)};}
+function nwAt(d){var r=bal(d),cash=0,fundNow=0,cardOwed=0;S.accts.forEach(function(a){if(!a.nwOff){if(a.kind==="card")cardOwed-=r[a.id]||0;else if(a.kind==="fund")fundNow+=r[a.id]||0;else cash+=r[a.id]||0;}});var ta=0,td=0;nwItems().forEach(function(it){var x=nwLatest(it,d);if(!x)return;if(it.type==="debt")td+=x.amt;else ta+=x.amt;});td+=cardOwed;return {cash:r2(cash),fund:r2(fundNow),assets:r2(ta),debts:r2(td),net:r2(cash+fundNow+ta-td)};}
 function nwGroup(x){return x.type==="debt"?"debt":(x.type==="savings"||x.type==="retirement"?x.type:"investment");}
 function nwEditPop(it,cur){var t=todayStr();var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px";var bx=document.createElement("div");bx.className="card";bx.style.cssText="width:100%;max-width:380px;margin:0";var h=document.createElement("h2");h.textContent="Edit "+it.name;bx.appendChild(h);
 function field(lbl,el){var w=document.createElement("div");w.style.marginTop="8px";var l=document.createElement("label");l.textContent=lbl;w.appendChild(l);w.appendChild(el);return w;}
@@ -882,7 +882,7 @@ sv.onclick=function(){var nm=nin.value.trim();var a=parseFloat(bin.value);if(!nm
 cn.onclick=function(){ov.remove();};
 row.appendChild(sv);row.appendChild(cn);bx.appendChild(row);ov.appendChild(bx);document.body.appendChild(ov);nin.focus();}
 function nwRender(){var items=nwItems(),t=todayStr(),now=nwAt("9999-12-31");var tot=$("nwTot");tot.textContent=$$(now.net);tot.className=now.net<0?"neg":"pos";
-$("nwNote").textContent="Checking "+$$(now.cash)+" + investments and other assets "+$$(now.assets)+" − debts and credit cards "+$$(now.debts)+". Accounts follow your transactions; investments and debts follow the balances you enter.";
+$("nwNote").textContent="Checking "+$$(now.cash)+" + monthly fund (fund balance now) "+$$(now.fund)+" + investments and other assets "+$$(now.assets)+" − debts and credit cards "+$$(now.debts)+". Accounts follow your transactions; investments and debts follow the balances you enter.";
 var ds={};ds[t]=1;items.forEach(function(it){it.snaps.forEach(function(x){ds[x.d]=1;});});
 var pts=Object.keys(ds).sort().map(function(d){return {d:d,v:nwAt(d===t?"9999-12-31":d).net};});
 var ch=$("nwChart");ch.innerHTML="";
@@ -1242,7 +1242,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-30f",busy=false;
+(function(){var APP_BUILD="2026-11-30g",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
