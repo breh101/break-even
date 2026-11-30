@@ -1,0 +1,60 @@
+name: Publish site
+
+# Every push publishes a copy of the app to the gh-pages branch:
+#   main            -> the site root (the live URL)
+#   any other branch -> /preview/<branch-name>/ (for review before release)
+# GitHub Pages must be set to serve the gh-pages branch (Settings > Pages).
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref_name != 'gh-pages'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the app
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Get the gh-pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Copy the app into the right folder
+        run: |
+          set -e
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            DEST="site"
+          else
+            SLUG=$(echo "$GITHUB_REF_NAME" | tr '/' '-')
+            DEST="site/preview/$SLUG"
+            mkdir -p "$DEST"
+          fi
+          cp src/index.html src/version.json src/apple-touch-icon.png "$DEST/"
+          touch site/.nojekyll
+
+      - name: Save to gh-pages
+        working-directory: site
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "Publish $GITHUB_REF_NAME at ${GITHUB_SHA:0:7}"
+          git push origin HEAD:gh-pages
