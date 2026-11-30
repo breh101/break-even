@@ -87,6 +87,7 @@ h2{display:block;text-align:center;justify-content:center}
 .hwrap{position:relative;margin-bottom:6px}
 .hwrap .ham{position:absolute;left:0;top:0;width:26px;height:26px;padding:0;font-size:13px;line-height:1;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .snaphide{display:none!important}
+button.nav:disabled{opacity:.3;cursor:default}
 </style>
 </head>
 <body>
@@ -290,6 +291,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The month arrows start at November 2026, so you can no longer go back to earlier months."},
 {d:"2026-11-29",t:"A frozen month no longer shows its month buttons twice on the overview."},
 {d:"2026-11-29",t:"An account's starting balance is set for each month. Changing it in one month no longer changes earlier months. Entries before that month are counted as already in the balance you enter."},
 {d:"2026-11-29",t:"The fund starting balance is set for each month. Changing it in one month no longer changes the others. A month without its own starting balance continues from the last month that has one."},
@@ -637,7 +639,8 @@ var hd=document.createElement("div");hd.className="pl";hd.style.borderTop="0";hd
 psub={};groups(planOK).forEach(function(g){if(g[0]&&g[1].length){var sh=document.createElement("div");sh.className="pl"+secCls(g[0]);sh.style.fontWeight="700";var sn=document.createElement("span");sn.textContent=g[0];var sa=document.createElement("small");var sp2=document.createElement("small");sp2.style.minWidth="100px";sh.appendChild(sn);sh.appendChild(sp2);$("plist").appendChild(sh);psub[g[0]]={a:sa,p:sp2,cats:g[1]};}g[1].forEach(function(c){var r=document.createElement("div");r.className="pl";var n=document.createElement("span");n.textContent=c;var a=document.createElement("small");var inp=document.createElement("input");inp.type="number";inp.inputMode="decimal";inp.step="0.01";inp.placeholder="0";inp.oninput=function(){editPlan().items[c]=this.value;save();render();};r.appendChild(n);r.appendChild(inp);$("plist").appendChild(r);pm[c]=a;pinp[c]=inp;});});}buildPlan();
 $("fs").value=S.fs;$("ft").value=S.ft;$("pmon").value=PM;loadPlanInputs();
 
-function setMonth(ym){var ml=$("bmLabel"),vis=!!(ml&&ml.offsetParent),before=vis?ml.getBoundingClientRect().top:0;BMON=ym;PM=ym;$("month").value=ym;try{$("pmon").value=ym;}catch(e){}render();renderBills();loadPlanInputs();if(vis){var d=ml.getBoundingClientRect().top-before;if(d)try{window.scrollTo(0,(window.scrollY||0)+d);}catch(e){}}}
+var FIRST_MONTH="2026-11";
+function setMonth(ym){if(ym<FIRST_MONTH)ym=FIRST_MONTH;var ml=$("bmLabel"),vis=!!(ml&&ml.offsetParent),before=vis?ml.getBoundingClientRect().top:0;BMON=ym;PM=ym;try{$("mp").disabled=ym<=FIRST_MONTH;$("pp").disabled=ym<=FIRST_MONTH;}catch(e){}$("month").value=ym;try{$("pmon").value=ym;}catch(e){}render();renderBills();loadPlanInputs();if(vis){var d=ml.getBoundingClientRect().top-before;if(d)try{window.scrollTo(0,(window.scrollY||0)+d);}catch(e){}}}
 function fundOn(){if(S.fundOn!==undefined)return !!S.fundOn;return !!(parseFloat(S.fs)||Object.keys(S.fsM||{}).length>0||S.fpp!==undefined||(S.tx||[]).some(function(t){return t.type==="fund"||t.ff||t.fi||t.fundAmt!=null;})||Object.keys(S.fundCats||{}).length>0);}
 var FUNDOPT={};
 function applyFundVis(){var on=fundOn();document.body.classList.toggle("nofund",!on);var fc=$("fundOnChk");if(fc)fc.checked=on;var ts=$("type");if(!ts)return;var o=ts.querySelector('option[value="fund"]');if(!on){if(ts.value==="fund")ts.value="expense";if(o){FUNDOPT.node=o;FUNDOPT.next=o.nextSibling;ts.removeChild(o);}}else if(!o&&FUNDOPT.node){ts.insertBefore(FUNDOPT.node,FUNDOPT.next&&FUNDOPT.next.parentNode===ts?FUNDOPT.next:null);FUNDOPT.node=null;}}
@@ -1221,7 +1224,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29y",busy=false;
+(function(){var APP_BUILD="2026-11-29z",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
