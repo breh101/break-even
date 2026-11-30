@@ -281,7 +281,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 </div>
 <div class="card"><h2>Updates</h2><div id="updList"></div></div>
 <div class="card"><h2>Notifications</h2><button class="p" id="seeUpd" style="width:100%;margin-bottom:8px">See all app updates</button><div style="margin-bottom:8px"><button class="rm" id="noteClear" style="width:auto">Clear all</button></div><div id="noteList"></div></div>
-<div class="card" id="aiCard" hidden><h2>Ask Break Even</h2><p style="color:var(--mut);margin:0 0 10px;line-height:1.5">Ask a question about the app or about what you see on screen. Your balances, fund figures, net worth and this month's bills are sent with your question. Nothing is kept after you leave the page.</p><textarea id="aiQ" rows="3" maxlength="1000" placeholder="e.g. Why did my fund balance drop?" style="width:100%;height:auto;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit"></textarea><button class="p" id="aiSend" style="width:100%;margin-top:8px">Ask</button><div id="aiOut" style="margin-top:10px;white-space:pre-wrap;line-height:1.5"></div></div>
+<div class="card" id="aiCard" hidden><h2>Ask Kelly</h2><p style="color:var(--mut);margin:0 0 10px;line-height:1.5">Kelly can answer questions about the app or about what you see on screen. Your balances, fund figures, net worth and this month's bills are sent with your question. Nothing is kept after you leave the page.</p><textarea id="aiQ" rows="3" maxlength="1000" placeholder="e.g. Why did my fund balance drop?" style="width:100%;height:auto;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit"></textarea><button class="p" id="aiSend" style="width:100%;margin-top:8px">Ask</button><div id="aiOut" style="margin-top:10px;white-space:pre-wrap;line-height:1.5"></div></div>
 <div class="card"><h2>Help</h2><p style="color:var(--mut);margin:0 0 10px">Short answers to common questions, and a step-by-step guide to the whole app.</p><button class="p" id="helpFaq" style="width:100%;margin-bottom:8px">Frequently asked questions</button><button class="p" id="helpHow" style="width:100%">How to use Break Even</button></div>
 <div class="card"><h2>Frequently asked questions</h2><button class="rm" id="faqBack" style="width:auto;margin-bottom:10px">Back to More</button>
 <h3 style="margin:8px 0 4px">Balances and months</h3>
@@ -907,7 +907,7 @@ migratePf();migrateFf();migrateMvFund();buildAcc();tog();render();
 (function(){var keep=function(fn){return function(){var y=window.scrollY||0;try{return fn.apply(this,arguments);}finally{try{window.scrollTo(0,y);}catch(e){}}};};
  render=keep(render);renderBills=keep(renderBills);buildAcc=keep(buildAcc);buildCats=keep(buildCats);renderVB=keep(renderVB);buildPlan=keep(buildPlan);})();
 var PAGES=[["home","Overview"],["bills","Bills"],["cats","Categories"],["nw","Net worth"],["backup","More"],["updates","Updates"],["notes","Notifications"]];
-var CPMAP={"Ask Break Even":"backup","Help":"backup","Frequently asked questions":"faq","How to use Break Even":"howto","Sign out":"backup","Updates":"updates","Notifications":"notes","Account":"backup","Net worth":"nw","Monthly Overview":"home","Accounts":"home","Entries":"home","Backup":"backup","App lock":"backup","Cloud sign-in":"backup","Categories":"cats","Monthly plan":"gone","Spending breakdown":"gone"};
+var CPMAP={"Ask Kelly":"backup","Help":"backup","Frequently asked questions":"faq","How to use Break Even":"howto","Sign out":"backup","Updates":"updates","Notifications":"notes","Account":"backup","Net worth":"nw","Monthly Overview":"home","Accounts":"home","Entries":"home","Backup":"backup","App lock":"backup","Cloud sign-in":"backup","Categories":"cats","Monthly plan":"gone","Spending breakdown":"gone"};
 function cardPage(c){var hh=c.querySelector("h2");var t="";if(hh){[].forEach.call(hh.childNodes,function(n){if(n.nodeType===3)t+=n.textContent;});t=t.trim();}return CPMAP[t]||"gone";}
 var cur="home";
 function buildMenu(){var mn=$("menu");mn.innerHTML="";PAGES.filter(function(g){return MENUP.indexOf(g[0])>-1;}).forEach(function(g){var b=document.createElement("button");b.className="mi"+(g[0]===cur?" on":"");b.textContent=g[1];b.onclick=function(){showPage(g[0]);};mn.appendChild(b);});}
@@ -1301,7 +1301,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-30r",busy=false;
+(function(){var APP_BUILD="2026-11-30s",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
