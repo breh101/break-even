@@ -291,6 +291,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"The previous month arrow on the Bills page is greyed out at November 2026."},
 {d:"2026-11-29",t:"The month arrows start at November 2026, so you can no longer go back to earlier months."},
 {d:"2026-11-29",t:"A frozen month no longer shows its month buttons twice on the overview."},
 {d:"2026-11-29",t:"An account's starting balance is set for each month. Changing it in one month no longer changes earlier months. Entries before that month are counted as already in the balance you enter."},
@@ -640,7 +641,7 @@ psub={};groups(planOK).forEach(function(g){if(g[0]&&g[1].length){var sh=document
 $("fs").value=S.fs;$("ft").value=S.ft;$("pmon").value=PM;loadPlanInputs();
 
 var FIRST_MONTH="2026-11";
-function syncFloor(){var d=PM<=FIRST_MONTH;["mp","pp"].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.disabled=d;e.style.opacity=d?"0.3":"";e.style.pointerEvents=d?"none":"";});}
+function syncFloor(){var d=PM<=FIRST_MONTH;["mp","pp","bmp"].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.disabled=d;e.style.opacity=d?"0.3":"";e.style.pointerEvents=d?"none":"";});}
 function setMonth(ym){if(ym<FIRST_MONTH)ym=FIRST_MONTH;var ml=$("bmLabel"),vis=!!(ml&&ml.offsetParent),before=vis?ml.getBoundingClientRect().top:0;BMON=ym;PM=ym;try{$("mp").disabled=ym<=FIRST_MONTH;$("pp").disabled=ym<=FIRST_MONTH;}catch(e){}$("month").value=ym;try{$("pmon").value=ym;}catch(e){}render();renderBills();loadPlanInputs();if(vis){var d=ml.getBoundingClientRect().top-before;if(d)try{window.scrollTo(0,(window.scrollY||0)+d);}catch(e){}}}
 function fundOn(){if(S.fundOn!==undefined)return !!S.fundOn;return !!(parseFloat(S.fs)||Object.keys(S.fsM||{}).length>0||S.fpp!==undefined||(S.tx||[]).some(function(t){return t.type==="fund"||t.ff||t.fi||t.fundAmt!=null;})||Object.keys(S.fundCats||{}).length>0);}
 var FUNDOPT={};
@@ -1225,7 +1226,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29za",busy=false;
+(function(){var APP_BUILD="2026-11-29zb",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
