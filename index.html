@@ -290,6 +290,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"An account's starting balance is set for each month. Changing it in one month no longer changes earlier months. Entries before that month are counted as already in the balance you enter."},
 {d:"2026-11-29",t:"The fund starting balance is set for each month. Changing it in one month no longer changes the others. A month without its own starting balance continues from the last month that has one."},
 {d:"2026-11-29",t:"Account balances, the fund and the net worth on the home screen only count entries up to the month you are viewing. Later months no longer change an earlier month."},
 {d:"2026-11-29",t:"The See Last Month's Snapshot reminder also sends a phone notification when notifications are allowed. Entries only show for the month you are viewing, and viewing a past month no longer hides the month buttons."},
@@ -584,14 +585,17 @@ function toTog(){var t=$("type").value;if(t!=="fund"&&t!=="move")return;var from
 function fiTog(){var t=$("type").value,inc=t==="income"||t==="interest",on=inc&&kindOf($("acc").value)==="fund";$("fiRow").style.display=on?"":"none";if(!on)$("fi").checked=false;}
 function alab(a){return a.name+(a.kind==="card"?" (card)":a.kind==="fund"?" (fund)":"");}
 function aname(id){var f=allAccts().filter(function(a){return a.id===id})[0];return f?f.name:"?";}
-function bal(upto){var r={};var fa=(S.accts.filter(function(a){return a.kind==="fund";})[0]||{}).id;allAccts().forEach(function(a){r[a.id]=(a.kind==="card"?-1:1)*(parseFloat(a.start)||0);});
+function acctKey(a,ym){var b=a.bals||{},ks=Object.keys(b).filter(function(k){return k<=ym;}).sort();return ks.length?ks[ks.length-1]:null;}
+function acctShown(a,ym){var k=acctKey(a,ym);return k?a.bals[k]:a.start;}
+function bal(upto){var ym=upto?upto.slice(0,7):"9999-12";var r={},kq={};var fa=(S.accts.filter(function(a){return a.kind==="fund";})[0]||{}).id;allAccts().forEach(function(a){var k=acctKey(a,ym);kq[a.id]=k;r[a.id]=(a.kind==="card"?-1:1)*(parseFloat(k?a.bals[k]:a.start)||0);});
+function okA(id,d){var k=kq[id];return !k||d.slice(0,7)>=k;}
 var ord=S.tx.slice().filter(function(t){return !upto||t.date<=upto;}).sort(function(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;var ka=(a.type==="expense"&&a.pf&&!a.ff)?1:0,kb=(b.type==="expense"&&b.pf&&!b.ff)?1:0;if(ka!==kb)return ka-kb;return a.id<b.id?-1:a.id>b.id?1:0;});
 ord.forEach(function(t){
-if(t.type==="income"||t.type==="interest"){if(r[t.acct]!==undefined)r[t.acct]+=t.amt;}
-else{if(r[t.acct]!==undefined)r[t.acct]-=t.amt;if(t.to&&r[t.to]!==undefined)r[t.to]+=t.amt;
+if(t.type==="income"||t.type==="interest"){if(r[t.acct]!==undefined&&okA(t.acct,t.date))r[t.acct]+=t.amt;}
+else{if(r[t.acct]!==undefined&&okA(t.acct,t.date))r[t.acct]-=t.amt;if(t.to&&r[t.to]!==undefined&&okA(t.to,t.date))r[t.to]+=t.amt;
 if(t.type==="expense"&&t.pf&&!t.ff&&isCard(t.acct)){
- if(r[t.pf]!==undefined&&r[t.acct]<0){var pay=-r[t.acct];r[t.acct]+=pay;r[t.pf]-=pay;}
-}else{var sp=t.type==="expense"?(t.ff&&!t.billId&&fa&&isCard(t.acct)?fa:0):0;if(sp&&sp!==t.acct){if(r[sp]!==undefined)r[sp]-=t.amt;if(r[t.acct]!==undefined)r[t.acct]+=t.amt;}}}});
+ if(r[t.pf]!==undefined&&r[t.acct]<0&&okA(t.pf,t.date)&&okA(t.acct,t.date)){var pay=-r[t.acct];r[t.acct]+=pay;r[t.pf]-=pay;}
+}else{var sp=t.type==="expense"?(t.ff&&!t.billId&&fa&&isCard(t.acct)?fa:0):0;if(sp&&sp!==t.acct){if(r[sp]!==undefined&&okA(sp,t.date))r[sp]-=t.amt;if(r[t.acct]!==undefined&&okA(t.acct,t.date))r[t.acct]+=t.amt;}}}});
 return r;}
 function fillSel(sel,none){var v=sel.value;sel.innerHTML="";
 if(none){var o=document.createElement("option");o.value="";o.textContent="None (outside my accounts)";sel.appendChild(o);}
@@ -611,7 +615,7 @@ e.style.flex="1";h.appendChild(n);h.appendChild(e);w.appendChild(h);
 var kr=document.createElement("div");kr.className="row";kr.style.marginTop="6px";var kd=document.createElement("div"),kl=document.createElement("label"),ks=document.createElement("select");kl.textContent="Account type";[["checking","Checking"],["fund","Monthly fund account"],["card","Credit card"]].filter(function(o){return o[0]!=="fund"||fundOn()||a.kind==="fund";}).forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];ks.appendChild(op);});ks.value=a.kind||"checking";ks.onchange=function(){a.kind=this.value;save();buildAcc();render();};kd.appendChild(kl);kd.appendChild(ks);kr.appendChild(kd);w.appendChild(kr);
 
 var r=document.createElement("div");r.className="row";r.style.marginTop="6px";
-if(a.kind!=="card")r.appendChild(field("Starting balance",a.start,function(v){a.start=v;save();render();}));
+if(a.kind!=="card")r.appendChild(field("Starting balance",acctShown(a,BMON),function(v){a.bals=a.bals||{};a.bals[BMON]=v;save();render();}));
 r.appendChild(field(a.kind==="card"?"Amount you owe now (− if it’s a credit)":"Bank balance now",a.bank,function(v){a.bank=v;save();render();}));
 w.appendChild(r);
 var d=document.createElement("small");d.style.cssText="color:var(--mut);display:block;margin-top:4px";w.appendChild(d);
@@ -1216,7 +1220,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29w",busy=false;
+(function(){var APP_BUILD="2026-11-29x",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
