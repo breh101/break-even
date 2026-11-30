@@ -290,6 +290,7 @@ setTimeout(function(){try{cloudInit();}catch(e){try{document.getElementById("clo
 var DEMO=false;try{DEMO=localStorage.getItem("be-demo")==="1";}catch(e){}
 var UPD_SEED_AFTER="2026-11-25";
 var UPDATES=[
+{d:"2026-11-29",t:"Account balances, the fund and the net worth on the home screen only count entries up to the month you are viewing. Later months no longer change an earlier month."},
 {d:"2026-11-29",t:"The See Last Month's Snapshot reminder also sends a phone notification when notifications are allowed. Entries only show for the month you are viewing, and viewing a past month no longer hides the month buttons."},
 {d:"2026-11-29",t:"Each finished month has a snapshot of the overview and bills pages that does not change. A See Last Month's Snapshot notification is sent at the start of each month."},
 {d:"2026-11-29",t:"Paying a bill from the monthly fund only changes the fund for that month."},
@@ -653,7 +654,7 @@ var fsm=fsplit(m),left=fsm.left,ad=fsm.add;
 $("fLeft").textContent=$$(left);$("fAdd").textContent=$$(ad);$("fBal").textContent=$$(Math.round((left+ad)*100)/100);
 var tg=parseFloat(S.ft)||0;$("fGap").textContent=ad>=tg?"Covered":$$(tg-ad)+" short";
 
-var B=bal(),exp=0,bt=0,nb=0,ckd=0,fnd=0;
+var B=bal(BMON+"-31"),exp=0,bt=0,nb=0,ckd=0,fnd=0;
 S.accts.forEach(function(a){var x=Math.round(B[a.id]*100)/100;exp+=x;if(a.kind==="card")ckd+=x;if(a.kind==="fund")fnd+=x;AR[a.id].e.textContent=$$(x);AR[a.id].e.className=x<0?"neg":"";
 var bk=parseFloat(a.bank);if(a.kind==="card"&&!isNaN(bk))bk=-bk;
 if(!isNaN(bk)&&a.bank!==""){bt+=bk;nb++;var df=Math.round((bk-x)*100)/100;var cd=a.kind==="card";AR[a.id].d.textContent=df===0?(cd?"Matches what you owe":"Matches your bank"):cd?"You owe "+$$(Math.abs(df))+(df>0?" less":" more")+" than the tracker says":"Bank is "+$$(Math.abs(df))+(df>0?" higher":" lower")+" than the tracker";}
@@ -1212,7 +1213,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-11-29u",busy=false;
+(function(){var APP_BUILD="2026-11-29v",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
