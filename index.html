@@ -571,7 +571,7 @@ function bSTog(){}
 function payUI(){var pp=payPlan();if(!$("payFreq"))return;$("payFreq").value=pp.freq;$("payWd").value=String(pp.wd);$("payWdRow").style.display=pp.freq==="biweekly"?"":"none";$("payDRow").style.display=pp.freq==="biweekly"?"none":"";$("payD2").style.display=pp.freq==="semi"?"":"none";$("payDLbl").textContent=pp.freq==="semi"?"Days of the month":"Day of the month";$("payD1").value=String(pp.d1);$("payD2").value=String(pp.d2);}
 function billPayAcct(b){var a=S.accts.filter(function(x){return x.id===b.acct;})[0];if(a)return a;return S.accts.filter(function(x){return x.kind==="checking";})[0]||S.accts.filter(function(x){return x.kind!=="fund";})[0]||null;}
 function renderBills(){try{payUI();}catch(e){}
- var fixedPay=false;S.tx.forEach(function(t){if(t.billId&&t.ff){var ac=S.accts.filter(function(x){return x.id===t.acct;})[0];if(ac&&ac.kind!=="fund"){t.ff=false;fixedPay=true;}}});if(fixedPay)save();
+ var fixedPay=false;S.tx.forEach(function(t){if(t.billId&&t.ff){t.ff=false;fixedPay=true;}});if(fixedPay)save();
  var ym=BMON;var rows=[];
  S.bills.map(function(b){return effBill(b,ym);}).forEach(function(b){occurrences(b,ym).forEach(function(due){rows.push({b:b,due:due});});});
  rows.sort(function(x,y){return secRank(x.b.cat||"Misc")-secRank(y.b.cat||"Misc")||(x.due<y.due?-1:x.due>y.due?1:0);});
@@ -591,7 +591,7 @@ function renderBills(){try{payUI();}catch(e){}
   var bt=btn(tx?"\u2713":"\u25cb",function(){
     var now=billTx(b,due);if(now&&!now.billId){openSheet(b.name+" is paid",function(body,close){body.appendChild(sheetText("Paid by an entry on "+now.date+" for "+$$(now.amt)+(now.note?" ("+now.note+")":"")+". Remove that entry to unmark this bill."));body.appendChild(sheetBtn("Remove entry",function(){S.tx=S.tx.filter(function(z){return z!==now;});save();close();render();renderBills();},"rm"));body.appendChild(sheetBtn("Back",close,"rm"));});return;}
     if(now){S.tx=S.tx.filter(function(z){return z!==now;});save();buildAcc();buildPlan();loadPlanInputs();render();renderBills();return;}
-    var pa=billPayAcct(b);if(!pa)return;S.tx.push({id:Date.now()+Math.floor(Math.random()*1000),date:due,type:"expense",amt:b.amt,note:b.name,cat:b.cat||"Misc",ff:pa.kind==="fund",acct:pa.id,billId:b.id,billMonth:ym,billDue:due});save();buildAcc();buildPlan();loadPlanInputs();render();renderBills();});
+    var pa=billPayAcct(b);if(!pa)return;S.tx.push({id:Date.now()+Math.floor(Math.random()*1000),date:due,type:"expense",amt:b.amt,note:b.name,cat:b.cat||"Misc",ff:false,acct:pa.id,billId:b.id,billMonth:ym,billDue:due});save();buildAcc();buildPlan();loadPlanInputs();render();renderBills();});
   bt.title=tx?"Unmark paid":"Mark paid";
   var brm=document.createElement("button");brm.className="rm";brm.style.cssText="margin:0;width:84px;height:40px;padding:0;font-size:13px;white-space:nowrap";brm.textContent="Remove";var barm=false;
   brm.onclick=function(){if(brm.parentElement.querySelector(".rmscope"))return;var host=brm.parentElement;var box=document.createElement("div");box.className="rmscope";box.style.cssText="grid-column:1/-1;margin-top:8px;display:flex;flex-direction:column;gap:6px";var q=document.createElement("small");q.style.color="var(--mut)";q.textContent="Remove "+b.name+" from:";box.appendChild(q);function go(kind){if(kind==="month"){S.billSkip=S.billSkip||{};S.billSkip[BMON]=(S.billSkip[BMON]||[]).concat([b.id]);}else{var raw=S.bills.filter(function(z){return z.id===b.id;})[0];if(raw){if(raw.from&&BMON<=raw.from)S.bills=S.bills.filter(function(z){return z.id!==b.id;});else raw.end=BMON;}}save();render();renderBills();}[["This month only","month"],["This month and every month after","after"],["Cancel",null]].forEach(function(o){var bb=document.createElement("button");bb.className=o[1]?"p":"rm";bb.textContent=o[0];bb.style.cssText="width:100%;margin:0";bb.onclick=function(){if(o[1])go(o[1]);else box.remove();};box.appendChild(bb);});host.appendChild(box);};
@@ -1295,7 +1295,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-01d",busy=false;
+(function(){var APP_BUILD="2026-12-01e",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
