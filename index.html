@@ -646,12 +646,11 @@ function renderBillOpts(){var as=$("bA"),av=as.value;as.innerHTML="";S.accts.for
 function fillPay(){var pc=$("pCard"),cv=pc.value;pc.innerHTML="";S.accts.forEach(function(x){if(x.kind!=="card")return;var o=document.createElement("option");o.value=String(x.id);o.textContent=x.name;pc.appendChild(o);});if(cv&&pc.querySelector&&pc.querySelector('option[value="'+cv+'"]'))pc.value=cv;else if(pc.children.length)pc.value=pc.children[0].value;
  var pf=$("pFrom"),fv=pf.value;pf.innerHTML="";S.accts.forEach(function(x){if(x.kind==="card")return;var o=document.createElement("option");o.value=String(x.id);o.textContent=x.name;pf.appendChild(o);});if(fv)pf.value=fv;
  $("pFundRow").style.display=kindOf(pf.value)==="fund"?"":"none";}
-function accTog(){var t=$("type").value,inc=t==="income"||t==="fund";var s=$("acc"),v=s.value;s.innerHTML="";S.accts.forEach(function(a){if(inc&&a.kind==="card")return;var o=document.createElement("option");o.value=String(a.id);o.textContent=alab(a);s.appendChild(o);});var ok=false;for(var i=0;i<s.children.length;i++){if(s.children[i].value===v){ok=true;break;}}if(ok)s.value=v;else if(s.children.length)s.value=s.children[0].value;toTog();}
+function accTog(){var t=$("type").value,inc=t==="income"||t==="fund";var s=$("acc"),v=s.value;s.innerHTML="";S.accts.forEach(function(a){if(t==="fund"?a.kind!=="checking":(inc&&a.kind==="card"))return;var o=document.createElement("option");o.value=String(a.id);o.textContent=alab(a);s.appendChild(o);});var ok=false;for(var i=0;i<s.children.length;i++){if(s.children[i].value===v){ok=true;break;}}if(ok)s.value=v;else if(s.children.length)s.value=s.children[0].value;toTog();}
 function toTog(){var t=$("type").value;if(t!=="fund"&&t!=="move")return;var from=$("acc").value,s2=$("acc2"),v2=s2.value;s2.innerHTML="";
- if(t==="fund"){var o0=document.createElement("option");o0.value="";o0.textContent="None (outside my accounts)";s2.appendChild(o0);}
- S.accts.forEach(function(a){if(t==="fund"&&a.kind==="card")return;if(String(a.id)===from)return;var o=document.createElement("option");o.value=String(a.id);o.textContent=alab(a);s2.appendChild(o);});
+ S.accts.forEach(function(a){if(t==="fund"&&a.kind!=="fund")return;if(String(a.id)===from)return;var o=document.createElement("option");o.value=String(a.id);o.textContent=alab(a);s2.appendChild(o);});
  var ok2=false;for(var k=0;k<s2.children.length;k++){if(s2.children[k].value===v2){ok2=true;break;}}
- if(ok2)s2.value=v2;else s2.value=(t==="fund")?"":(s2.children.length?s2.children[0].value:"");}
+ if(ok2)s2.value=v2;else s2.value=(s2.children.length?s2.children[0].value:"");}
 function fiTog(){var t=$("type").value,inc=t==="income"||t==="interest",on=inc&&kindOf($("acc").value)==="fund";$("fiRow").style.display=on?"":"none";if(!on)$("fi").checked=false;}
 function alab(a){return a.name+(a.kind==="card"?" (card)":a.kind==="fund"?" (fund)":"");}
 function aname(id){var f=allAccts().filter(function(a){return a.id===id})[0];return f?f.name:"?";}
@@ -695,7 +694,7 @@ if(!PBPLACED){$("pBox").style.display="none";}
 fillSel($("acc"));fillSel($("acc2"),true);fillPf();pfTog();fillPay();if(SP.length)buildSp();}
 
 function tog(){var t=$("type").value,e=t==="expense";
-$("expRow").style.display="";fillCat();ffTog();
+$("expRow").style.display="";fillCat();if(t==="fund"){var cs=$("cat");if(!Array.prototype.some.call(cs.options,function(o){return o.value==="Transfer";})){var co=document.createElement("option");co.value=co.textContent="Transfer";cs.appendChild(co);}cs.value="Transfer";cs.disabled=true;}else $("cat").disabled=false;ffTog();
 $("toWrap").style.display=(t==="fund"||t==="move")?"":"none";
 $("accL").textContent=(t==="income"||t==="interest")?"Deposited to":e?"Paid from":"From account";accTog();fiTog();fnTog();spTog();pfTog();fiAuto();}
 
@@ -1298,7 +1297,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-03a",busy=false;
+(function(){var APP_BUILD="2026-12-03b",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
