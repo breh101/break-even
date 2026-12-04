@@ -771,7 +771,7 @@ $("pnote").style.display=miss.length?"block":"none";$("pnote").textContent="Spen
 var L=$("list");L.innerHTML="";
 var fA=$("fAcc").value,fP=$("fPay").checked,fC=$("fCat").value,fQ=($("fSearch").value||"").trim().toLowerCase(),fMn=parseFloat($("fMin").value),fMx=parseFloat($("fMax").value);
 var anyF=!!fA||fP||!!fC||!!fQ||!isNaN(fMn)||!isNaN(fMx);
-var items=S.tx.filter(function(t){if(!anyF&&t.date.slice(0,7)!==m)return false;if(fP&&t.type!=="move")return false;if(fA&&String(t.acct)!==fA&&String(t.to)!==fA)return false;if(fC&&t.cat!==fC)return false;if(!isNaN(fMn)&&t.amt<fMn)return false;if(!isNaN(fMx)&&t.amt>fMx)return false;if(fQ){var txt=[t.note,t.cat,aname(t.acct),t.to?aname(t.to):"",String(t.amt),t.amt.toFixed(2),t.date,LBL[t.type]].join(" ").toLowerCase();if(txt.indexOf(fQ)<0)return false;}return true;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
+var items=S.tx.filter(function(t){if(t.date.slice(0,7)!==m)return false;if(fP&&t.type!=="move")return false;if(fA&&String(t.acct)!==fA&&String(t.to)!==fA)return false;if(fC&&t.cat!==fC)return false;if(!isNaN(fMn)&&t.amt<fMn)return false;if(!isNaN(fMx)&&t.amt>fMx)return false;if(fQ){var txt=[t.note,t.cat,aname(t.acct),t.to?aname(t.to):"",String(t.amt),t.amt.toFixed(2),t.date,LBL[t.type]].join(" ").toLowerCase();if(txt.indexOf(fQ)<0)return false;}return true;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id-a.id});
 if(!items.length){var e=document.createElement("div");e.className="empty";e.textContent="No entries this month.";L.appendChild(e);}
 items.forEach(function(t){
 var r=document.createElement("div");r.className="tx";
@@ -1297,7 +1297,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-03b",busy=false;
+(function(){var APP_BUILD="2026-12-03c",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
