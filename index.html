@@ -785,7 +785,7 @@ var amt=document.createElement("b");amt.className=isIn?"pos":(neu?"":"neg");amt.
 var x=document.createElement("button");x.className="x";x.textContent="×";x.setAttribute("aria-label","Delete");
 x.onclick=function(){if(EID===t.id)endEdit();var di=S.tx.findIndex(function(z){return z.id===t.id});S.tx=S.tx.filter(function(z){return z.id!==t.id});save();buildAcc();buildPlan();loadPlanInputs();render();showUndo(t,di);};
 var ed=document.createElement("button");ed.className="x";ed.textContent="✎";ed.setAttribute("aria-label","Edit");ed.onclick=function(){startEdit(t);};
-var bb=bal(t.date);var amc=document.createElement("div");amc.style.cssText="text-align:right";amc.appendChild(amt);if(bb[t.acct]!==undefined){var bl=document.createElement("small");bl.style.cssText="display:block;color:var(--mut);font-size:12px";bl.textContent="Bal "+$$(Math.round(bb[t.acct]*100)/100);amc.appendChild(bl);}rt.appendChild(amc);rt.appendChild(ed);rt.appendChild(x);r.appendChild(l);r.appendChild(rt);L.appendChild(r);});
+rt.appendChild(amt);rt.appendChild(ed);rt.appendChild(x);r.appendChild(l);r.appendChild(rt);L.appendChild(r);});
 }
 
 $("addEntryBtn").onclick=function(){if(EID!==null)endEdit();openFormSheet("entries","entryForm","Add entry");};
@@ -1297,7 +1297,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-06b",busy=false;
+(function(){var APP_BUILD="2026-12-06c",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
