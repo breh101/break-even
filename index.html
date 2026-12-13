@@ -473,7 +473,7 @@ fixOrder();
 save();
 function planFor(ym){if(S.plans[ym])return S.plans[ym];var ks=Object.keys(S.plans).sort(),src=null;ks.forEach(function(k){if(k<ym)src=S.plans[k];});if(!src&&ks.length)src=S.plans[ks[0]];return {items:Object.assign({},src?src.items:{}),inc:src?src.inc:""};}
 function editPlan(){if(!S.plans[PM])S.plans[PM]=planFor(PM);return S.plans[PM];}
-function tgtSize(){var el=$("ft");if(!el)return;el.style.width=(Math.max(String(el.value||"").length,String(el.placeholder||"").length,3)+0.6)+"ch";}
+function tgtSize(){var el=$("ft");if(!el)return;var n=String(el.value||"").length||String(el.placeholder||"").length||1;el.style.width=(n+0.5)+"ch";}
 function loadPlanInputs(){var p=planFor(PM);try{$("pmLabel").textContent=new Date(PM+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}Object.keys(pinp).forEach(function(c){pinp[c].value=p.items[c]||"";});$("pin").value=p.inc||"";}
 function applyOrder(){S.order.forEach(function(i){main.appendChild(cards[i]);});}
 function fixOrder(){var o=S.order;if(Array.isArray(o)&&o.length<cards.length&&o.every(function(x){return typeof x==="number"&&x>=0&&x<cards.length;})){cards.forEach(function(c,i){if(o.indexOf(i)<0)o.push(i);});}if(!Array.isArray(o)||o.length!==cards.length||o.some(function(x){return typeof x!=="number"||x<0||x>=cards.length;}))o=cards.map(function(c,i){return i;});S.order=o;}
@@ -1262,7 +1262,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-13f",busy=false;
+(function(){var APP_BUILD="2026-12-13g",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
