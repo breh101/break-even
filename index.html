@@ -527,8 +527,9 @@ function dstr(n){var d=new Date(n*86400000);return d.getUTCFullYear()+"-"+("0"+(
 function mIdx(ym){return (+ym.slice(0,4))*12+(+ym.slice(5,7)-1);}
 var PAYDAY_START="2026-11-04";
 function payPlan(){return S.payPlan||{freq:"biweekly",wd:3,d1:1,d2:15};}
-function fpnSet(){return parseFloat(S.fpn)>0;}
-function fpFromTarget(){var n=parseFloat(S.fpn),t=parseFloat(S.ft)||0;return n>0?Math.round(t/n*100)/100:0;}
+function fpnVal(ym){return S.fpnM&&S.fpnM[ym]!==undefined?S.fpnM[ym]:"";}
+function fpnSet(ym){return parseFloat(fpnVal(ym))>0;}
+function fpFromTarget(ym){var n=parseFloat(fpnVal(ym)),t=parseFloat(S.ft)||0;return n>0?Math.round(t/n*100)/100:0;}
 function paydayKeys(ym){var out={};var pp=payPlan();var y=+ym.slice(0,4),mo=+ym.slice(5,7);var last=new Date(y,mo,0).getDate();if(pp.freq==="biweekly"){var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+last).slice(-2));var n=dn(S.payStart||PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}var ds=pp.freq==="semi"?[pp.d1,pp.d2]:[pp.d1];ds.forEach(function(d){var dd=Math.min(+d||1,last);out[ym+"-"+("0"+dd).slice(-2)]=1;});return out;}
 function nextYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){y++;m=1;}return y+"-"+(m<10?"0":"")+m;}
 function vbActive(v,ym){if(S.vbSkip&&S.vbSkip[ym]&&S.vbSkip[ym].indexOf(v.id)>=0)return false;return (!v.start||v.start<=ym)&&(!v.end||ym<v.end);}
@@ -717,7 +718,7 @@ function applyFundVis(){var on=fundOn();document.body.classList.toggle("nofund",
 function render(){
 applyFundVis();
 fillFilt();
-try{if($("bwIn")&&document.activeElement!==$("bwIn"))$("bwIn").value=S.bw||"";if($("fpIn")){$("fpIn").readOnly=fpnSet();if(document.activeElement!==$("fpIn"))$("fpIn").value=fpnSet()?fpFromTarget():(S.fpp===undefined?"1600":S.fpp);}if($("fpnIn")&&document.activeElement!==$("fpnIn"))$("fpnIn").value=S.fpn||"";}catch(e){}
+try{if($("bwIn")&&document.activeElement!==$("bwIn"))$("bwIn").value=S.bw||"";if($("fpIn")){$("fpIn").readOnly=fpnSet(PM);if(document.activeElement!==$("fpIn"))$("fpIn").value=fpnSet(PM)?fpFromTarget(PM):(S.fpp===undefined?"1600":S.fpp);}if($("fpnIn")&&document.activeElement!==$("fpnIn"))$("fpnIn").value=fpnVal(PM);}catch(e){}
 var m=$("month").value;try{$("mLabel").textContent=new Date(m+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}
 var inc=0,ex=0;
 S.tx.forEach(function(t){if(t.date.slice(0,7)!==m)return;
@@ -746,7 +747,7 @@ try{var tym=BMON,tadd=fsplit(tym).add,base=exp-tadd;
  var bl=0,ovA=0,vr=0;
  S.bills.map(function(b){return effBill(b,tym);}).forEach(function(b){occurrences(b,tym).forEach(function(due){var tx2=billTx(b,due);if(!tx2)bl+=b.amt;else if(tx2.amt>b.amt)ovA+=tx2.amt-b.amt;});});
  S.vbudgets.forEach(function(v){if(!vbActive(v,tym))return;var s3=0;s3=vbTot(v,tym).sp;var rv=Math.round((vbEff(v,tym)+vbCarry(v,tym)-Math.max(0,s3))*100)/100;if(rv>0)vr+=rv;else ovA+=-rv;});
- var prIn=0,prN=0;S.tx.forEach(function(t){if(t.date.slice(0,7)===tym&&t.type==="income"&&t.cat==="Paycheck"){prIn+=t.amt;prN++;}});var nPay=Object.keys(paydayKeys(tym)).length,bwv=parseFloat(S.bw)||0;var expInc=bwv>0?Math.round(bwv*nPay*100)/100:(parseFloat(planFor(tym).inc)||0);var fpp=!fundOn()?0:(fpnSet()?fpFromTarget():(S.fpp===undefined?1600:(parseFloat(S.fpp)||0))),remN=Math.max(0,nPay-prN),remF=fpnSet()?Math.max(0,Math.min(parseFloat(S.fpn),nPay)-prN):remN;var toCome=bwv>0?Math.round((fpnSet()?Math.max(0,bwv*remN-fpp*remF):Math.max(0,bwv-fpp)*remN)*100)/100:Math.round(Math.max(0,expInc-prIn)*100)/100;
+ var prIn=0,prN=0;S.tx.forEach(function(t){if(t.date.slice(0,7)===tym&&t.type==="income"&&t.cat==="Paycheck"){prIn+=t.amt;prN++;}});var nPay=Object.keys(paydayKeys(tym)).length,bwv=parseFloat(S.bw)||0;var expInc=bwv>0?Math.round(bwv*nPay*100)/100:(parseFloat(planFor(tym).inc)||0);var fpp=!fundOn()?0:(fpnSet(tym)?fpFromTarget(tym):(S.fpp===undefined?1600:(parseFloat(S.fpp)||0))),remN=Math.max(0,nPay-prN),remF=fpnSet(tym)?Math.max(0,Math.min(parseFloat(fpnVal(tym)),nPay)-prN):remN;var toCome=bwv>0?Math.round((fpnSet(tym)?Math.max(0,bwv*remN-fpp*remF):Math.max(0,bwv-fpp)*remN)*100)/100:Math.round(Math.max(0,expInc-prIn)*100)/100;
  bl=Math.round(bl*100)/100;vr=Math.round(vr*100)/100;ovA=Math.round(ovA*100)/100;
  var bpv=Math.round((base-bl-vr+toCome)*100)/100;var bpe=$("bpVal");bpe.textContent=$$(bpv);bpe.className=bpv<0?"neg":"pos";
  $("bpNote").textContent="Accounts total "+$$(Math.round(base*100)/100)+" − unpaid bills "+$$(bl)+" − budgets left "+$$(vr)+" + paychecks still to come "+$$(toCome);
@@ -873,7 +874,7 @@ $("amt").addEventListener("input",function(){if($("sp").checked)spSum();});
 $("pin").oninput=function(){editPlan().inc=this.value;save();render();};
 $("bwIn").oninput=function(){S.bw=this.value;save();render();};
 $("fpIn").oninput=function(){S.fpp=this.value;save();render();};
-$("fpnIn").oninput=function(){S.fpn=this.value;save();render();};
+$("fpnIn").oninput=function(){S.fpnM=S.fpnM||{};S.fpnM[PM]=this.value;save();render();};
 $("fundOnChk").onchange=function(){S.fundOn=this.checked;save();render();};
 $("ft").oninput=function(){S.ft=this.value;tgtSize();save();render();};
 var EID=null,SP=[];
@@ -1265,7 +1266,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-13k",busy=false;
+(function(){var APP_BUILD="2026-12-13l",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
