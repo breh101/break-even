@@ -70,7 +70,7 @@ h2{color:var(--gold);padding-bottom:6px;border-bottom:2px solid var(--gold);font
 .ibtn{background:none;border:0;font-size:22px;width:40px;height:40px;padding:0;cursor:pointer;color:var(--ink,inherit);flex:none}
 #exp{color:var(--ac)}
 .sub{color:var(--gold);font-weight:700}
-.nofund #fpRow,.nofund #fundRow,.nofund #fundStats,.nofund #accLblF,.nofund #pFundRow,.nofund #faRow,.nofund #ffRow,.nofund #ffHint,.nofund #fiRow,.nofund #fnRow{display:none!important}.k-checking{--kc:var(--ac)}.k-fund{--kc:var(--gold)}.k-card{--kc:var(--slate)}
+.nofund #fpRow,.nofund #fpnRow,.nofund #fundRow,.nofund #fundStats,.nofund #accLblF,.nofund #pFundRow,.nofund #faRow,.nofund #ffRow,.nofund #ffHint,.nofund #fiRow,.nofund #fnRow{display:none!important}.k-checking{--kc:var(--ac)}.k-fund{--kc:var(--gold)}.k-card{--kc:var(--slate)}
 .ac{background:var(--bg);border:1px solid var(--bd);border-left:5px solid var(--kc);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .ac:first-child{padding-top:10px;border-top:1px solid var(--bd)}
 .ac input[type=text],.ac>div:first-child b{color:var(--kc)}
@@ -104,7 +104,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <h2>Monthly Overview</h2>
 <div class="row" style="flex-wrap:nowrap;align-items:center;margin-top:16px;padding-top:4px"><button class="nav" id="mp" aria-label="Previous month">‹</button><input type="month" id="month" style="display:none"><div id="mLabel" style="flex:1;text-align:center;font-weight:700;font-size:15px;align-self:center"></div><button class="nav" id="mn" aria-label="Next month">›</button></div>
 <div style="text-align:center;margin-top:8px"><button class="p" id="mtoday" style="width:auto;margin:0;padding:8px 22px;font-size:14px;border-radius:999px;display:inline-block">This month</button></div>
-<div style="margin-top:12px"><div class="sub" style="margin:0 0 6px;text-align:center">Available before payday</div><div style="text-align:center;margin-bottom:10px"><small style="color:var(--mut)">Total in your accounts<span id="accLblF"> (excluding next month’s fund)</span></small><div class="big" id="exp">$0.00</div><div id="accSub" style="margin:8px auto 0;max-width:320px;text-align:left;font-size:14px"></div></div><div style="max-width:320px;margin:-10px auto 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;padding:3px 0"><span>Income this month</span><b class="pos" id="sIn">$0</b></div><div id="incBreak"></div><div style="max-width:320px;margin:0 auto;font-size:14px;display:flex;justify-content:space-between;align-items:center;padding:3px 0"><span>Total spent this month</span><b id="spentLine">$0.00</b></div><div id="bpVal" class="big" style="font-size:40px;text-align:center;margin:6px 0">$0.00</div><small id="bpNote" style="color:var(--mut);display:block;text-align:center;line-height:1.5"></small><div style="text-align:center;margin-top:12px"><label>Expected biweekly paycheck</label><input type="number" id="bwIn" inputmode="decimal" step="0.01" placeholder="0.00" style="max-width:200px;text-align:center"></div><div id="fpRow" style="text-align:center;margin-top:8px"><label>Taken from each paycheck for fund</label><input type="number" id="fpIn" inputmode="decimal" step="0.01" placeholder="0.00" style="max-width:200px;text-align:center"></div></div>
+<div style="margin-top:12px"><div class="sub" style="margin:0 0 6px;text-align:center">Available before payday</div><div style="text-align:center;margin-bottom:10px"><small style="color:var(--mut)">Total in your accounts<span id="accLblF"> (excluding next month’s fund)</span></small><div class="big" id="exp">$0.00</div><div id="accSub" style="margin:8px auto 0;max-width:320px;text-align:left;font-size:14px"></div></div><div style="max-width:320px;margin:-10px auto 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;padding:3px 0"><span>Income this month</span><b class="pos" id="sIn">$0</b></div><div id="incBreak"></div><div style="max-width:320px;margin:0 auto;font-size:14px;display:flex;justify-content:space-between;align-items:center;padding:3px 0"><span>Total spent this month</span><b id="spentLine">$0.00</b></div><div id="bpVal" class="big" style="font-size:40px;text-align:center;margin:6px 0">$0.00</div><small id="bpNote" style="color:var(--mut);display:block;text-align:center;line-height:1.5"></small><div style="text-align:center;margin-top:12px"><label>Expected biweekly paycheck</label><input type="number" id="bwIn" inputmode="decimal" step="0.01" placeholder="0.00" style="max-width:200px;text-align:center"></div><div id="fpRow" style="text-align:center;margin-top:8px"><label>Taken from each paycheck for fund</label><input type="number" id="fpIn" inputmode="decimal" step="0.01" placeholder="0.00" style="max-width:200px;text-alig<div id="fpnRow" style="text-align:center;margin-top:8px"><label>Spread the monthly target over this many paychecks</label><input type="number" id="fpnIn" inputmode="numeric" step="1" min="1" placeholder="all paychecks" style="max-width:200px;text-align:center"></div>n:center"></div></div>
 <div style="border-top:1px solid var(--bd);margin-top:14px;padding-top:12px">
 <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em">Monthly fund</div>
 <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="fundOnChk"> Use a monthly fund (set money aside for next month)</label>
@@ -527,6 +527,8 @@ function dstr(n){var d=new Date(n*86400000);return d.getUTCFullYear()+"-"+("0"+(
 function mIdx(ym){return (+ym.slice(0,4))*12+(+ym.slice(5,7)-1);}
 var PAYDAY_START="2026-11-04";
 function payPlan(){return S.payPlan||{freq:"biweekly",wd:3,d1:1,d2:15};}
+function fpnSet(){return parseFloat(S.fpn)>0;}
+function fpFromTarget(){var n=parseFloat(S.fpn),t=parseFloat(S.ft)||0;return n>0?Math.round(t/n*100)/100:0;}
 function paydayKeys(ym){var out={};var pp=payPlan();var y=+ym.slice(0,4),mo=+ym.slice(5,7);var last=new Date(y,mo,0).getDate();if(pp.freq==="biweekly"){var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+last).slice(-2));var n=dn(S.payStart||PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}var ds=pp.freq==="semi"?[pp.d1,pp.d2]:[pp.d1];ds.forEach(function(d){var dd=Math.min(+d||1,last);out[ym+"-"+("0"+dd).slice(-2)]=1;});return out;}
 function nextYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){y++;m=1;}return y+"-"+(m<10?"0":"")+m;}
 function vbActive(v,ym){if(S.vbSkip&&S.vbSkip[ym]&&S.vbSkip[ym].indexOf(v.id)>=0)return false;return (!v.start||v.start<=ym)&&(!v.end||ym<v.end);}
@@ -715,7 +717,7 @@ function applyFundVis(){var on=fundOn();document.body.classList.toggle("nofund",
 function render(){
 applyFundVis();
 fillFilt();
-try{if($("bwIn")&&document.activeElement!==$("bwIn"))$("bwIn").value=S.bw||"";if($("fpIn")&&document.activeElement!==$("fpIn"))$("fpIn").value=S.fpp===undefined?"1600":S.fpp;}catch(e){}
+try{if($("bwIn")&&document.activeElement!==$("bwIn"))$("bwIn").value=S.bw||"";if($("fpIn")){$("fpIn").readOnly=fpnSet();if(document.activeElement!==$("fpIn"))$("fpIn").value=fpnSet()?fpFromTarget():(S.fpp===undefined?"1600":S.fpp);}if($("fpnIn")&&document.activeElement!==$("fpnIn"))$("fpnIn").value=S.fpn||"";}catch(e){}
 var m=$("month").value;try{$("mLabel").textContent=new Date(m+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}
 var inc=0,ex=0;
 S.tx.forEach(function(t){if(t.date.slice(0,7)!==m)return;
@@ -744,7 +746,7 @@ try{var tym=BMON,tadd=fsplit(tym).add,base=exp-tadd;
  var bl=0,ovA=0,vr=0;
  S.bills.map(function(b){return effBill(b,tym);}).forEach(function(b){occurrences(b,tym).forEach(function(due){var tx2=billTx(b,due);if(!tx2)bl+=b.amt;else if(tx2.amt>b.amt)ovA+=tx2.amt-b.amt;});});
  S.vbudgets.forEach(function(v){if(!vbActive(v,tym))return;var s3=0;s3=vbTot(v,tym).sp;var rv=Math.round((vbEff(v,tym)+vbCarry(v,tym)-Math.max(0,s3))*100)/100;if(rv>0)vr+=rv;else ovA+=-rv;});
- var prIn=0,prN=0;S.tx.forEach(function(t){if(t.date.slice(0,7)===tym&&t.type==="income"&&t.cat==="Paycheck"){prIn+=t.amt;prN++;}});var nPay=Object.keys(paydayKeys(tym)).length,bwv=parseFloat(S.bw)||0;var expInc=bwv>0?Math.round(bwv*nPay*100)/100:(parseFloat(planFor(tym).inc)||0);var fpp=!fundOn()?0:(S.fpp===undefined?1600:(parseFloat(S.fpp)||0)),remN=Math.max(0,nPay-prN);var toCome=bwv>0?Math.round(Math.max(0,bwv-fpp)*remN*100)/100:Math.round(Math.max(0,expInc-prIn)*100)/100;
+ var prIn=0,prN=0;S.tx.forEach(function(t){if(t.date.slice(0,7)===tym&&t.type==="income"&&t.cat==="Paycheck"){prIn+=t.amt;prN++;}});var nPay=Object.keys(paydayKeys(tym)).length,bwv=parseFloat(S.bw)||0;var expInc=bwv>0?Math.round(bwv*nPay*100)/100:(parseFloat(planFor(tym).inc)||0);var fpp=!fundOn()?0:(fpnSet()?fpFromTarget():(S.fpp===undefined?1600:(parseFloat(S.fpp)||0))),remN=Math.max(0,nPay-prN),remF=fpnSet()?Math.max(0,Math.min(parseFloat(S.fpn),nPay)-prN):remN;var toCome=bwv>0?Math.round((fpnSet()?Math.max(0,bwv*remN-fpp*remF):Math.max(0,bwv-fpp)*remN)*100)/100:Math.round(Math.max(0,expInc-prIn)*100)/100;
  bl=Math.round(bl*100)/100;vr=Math.round(vr*100)/100;ovA=Math.round(ovA*100)/100;
  var bpv=Math.round((base-bl-vr+toCome)*100)/100;var bpe=$("bpVal");bpe.textContent=$$(bpv);bpe.className=bpv<0?"neg":"pos";
  $("bpNote").textContent="Accounts total "+$$(Math.round(base*100)/100)+" − unpaid bills "+$$(bl)+" − budgets left "+$$(vr)+" + paychecks still to come "+$$(toCome);
@@ -871,6 +873,7 @@ $("amt").addEventListener("input",function(){if($("sp").checked)spSum();});
 $("pin").oninput=function(){editPlan().inc=this.value;save();render();};
 $("bwIn").oninput=function(){S.bw=this.value;save();render();};
 $("fpIn").oninput=function(){S.fpp=this.value;save();render();};
+$("fpnIn").oninput=function(){S.fpn=this.value;save();render();};
 $("fundOnChk").onchange=function(){S.fundOn=this.checked;save();render();};
 $("ft").oninput=function(){S.ft=this.value;tgtSize();save();render();};
 var EID=null,SP=[];
@@ -1262,7 +1265,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-13i",busy=false;
+(function(){var APP_BUILD="2026-12-13j",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
