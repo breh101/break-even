@@ -91,7 +91,7 @@ button.nav:disabled{opacity:.3;cursor:default}
 details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px;color:var(--mut);line-height:1.55}
 @media (min-width:760px){main{max-width:1040px;padding:24px}.tabs{left:50%;right:auto;width:100%;max-width:1040px;transform:translateX(-50%)}}
 @media (min-width:1400px){main{max-width:1280px}}
-.tgt{background:linear-gradient(135deg,var(--bg),transparent);border:1px solid var(--bd);border-radius:14px;padding:14px;text-align:center}.tgt>small{display:block;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.tgtin{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0 4px;font-size:32px;font-weight:700}.tgtin input{width:5ch;height:auto;font-size:32px;font-weight:700;border:none;border-radius:0;background:transparent;text-align:left;padding:0;margin-left:-2px;box-shadow:none}.tgtin input:focus{outline:none;border-bottom:2px solid var(--gold)}.tgth{color:var(--mut);font-size:12px}</style>
+.tgt{background:linear-gradient(135deg,var(--bg),transparent);border:1px solid var(--bd);border-radius:14px;padding:14px;text-align:center}.tgt>small{display:block;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.tgtin{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0 4px;font-size:32px;font-weight:700}.tgtin input{width:5ch;height:auto;font-size:32px;font-weight:700;border:none;border-radius:0;background:transparent;text-align:left;padding:0;margin:0;box-shadow:none}.tgtin input:focus{outline:none;border-bottom:2px solid var(--gold)}.tgth{color:var(--mut);font-size:12px}</style>
 </head>
 <body>
 <main>
@@ -473,6 +473,7 @@ fixOrder();
 save();
 function planFor(ym){if(S.plans[ym])return S.plans[ym];var ks=Object.keys(S.plans).sort(),src=null;ks.forEach(function(k){if(k<ym)src=S.plans[k];});if(!src&&ks.length)src=S.plans[ks[0]];return {items:Object.assign({},src?src.items:{}),inc:src?src.inc:""};}
 function editPlan(){if(!S.plans[PM])S.plans[PM]=planFor(PM);return S.plans[PM];}
+function tgtSize(){var el=$("ft");if(!el)return;el.style.width=(Math.max(String(el.value||"").length,String(el.placeholder||"").length,3)+0.6)+"ch";}
 function loadPlanInputs(){var p=planFor(PM);try{$("pmLabel").textContent=new Date(PM+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}Object.keys(pinp).forEach(function(c){pinp[c].value=p.items[c]||"";});$("pin").value=p.inc||"";}
 function applyOrder(){S.order.forEach(function(i){main.appendChild(cards[i]);});}
 function fixOrder(){var o=S.order;if(Array.isArray(o)&&o.length<cards.length&&o.every(function(x){return typeof x==="number"&&x>=0&&x<cards.length;})){cards.forEach(function(c,i){if(o.indexOf(i)<0)o.push(i);});}if(!Array.isArray(o)||o.length!==cards.length||o.some(function(x){return typeof x!=="number"||x<0||x>=cards.length;}))o=cards.map(function(c,i){return i;});S.order=o;}
@@ -703,7 +704,7 @@ $("accL").textContent=(t==="income"||t==="interest")?"Deposited to":e?"Paid from
 var pm={},pinp={},psub={};function buildPlan(){pm={};pinp={};$("plist").innerHTML="";
 var hd=document.createElement("div");hd.className="pl";hd.style.borderTop="0";hd.innerHTML="<span></span><small style=\"min-width:100px\"></small>";$("plist").appendChild(hd);
 psub={};groups(planOK).forEach(function(g){if(g[0]&&g[1].length){var sh=document.createElement("div");sh.className="pl"+secCls(g[0]);sh.style.fontWeight="700";var sn=document.createElement("span");sn.textContent=g[0];var sa=document.createElement("small");var sp2=document.createElement("small");sp2.style.minWidth="100px";sh.appendChild(sn);sh.appendChild(sp2);$("plist").appendChild(sh);psub[g[0]]={a:sa,p:sp2,cats:g[1]};}g[1].forEach(function(c){var r=document.createElement("div");r.className="pl";var n=document.createElement("span");n.textContent=c;var a=document.createElement("small");var inp=document.createElement("input");inp.type="number";inp.inputMode="decimal";inp.step="0.01";inp.placeholder="0";inp.oninput=function(){editPlan().items[c]=this.value;save();render();};r.appendChild(n);r.appendChild(inp);$("plist").appendChild(r);pm[c]=a;pinp[c]=inp;});});}buildPlan();
-$("ft").value=S.ft;$("pmon").value=PM;loadPlanInputs();
+$("ft").value=S.ft;$("pmon").value=PM;loadPlanInputs();tgtSize();
 
 var FIRST_MONTH="2026-11";
 function syncFloor(){var d=PM<=FIRST_MONTH;["mp","pp","bmp"].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.disabled=d;e.style.opacity=d?"0.3":"";e.style.pointerEvents=d?"none":"";});}
@@ -871,7 +872,7 @@ $("pin").oninput=function(){editPlan().inc=this.value;save();render();};
 $("bwIn").oninput=function(){S.bw=this.value;save();render();};
 $("fpIn").oninput=function(){S.fpp=this.value;save();render();};
 $("fundOnChk").onchange=function(){S.fundOn=this.checked;save();render();};
-$("ft").oninput=function(){S.ft=this.value;save();render();};
+$("ft").oninput=function(){S.ft=this.value;tgtSize();save();render();};
 var EID=null,SP=[];
 function setToday(f){var n=new Date(),d=new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10);if(f||$("date").value===today)$("date").value=d;today=d;}
 function spTog(){var e=$("type").value==="expense"&&!(EID!==null&&S.tx.some(function(z){return z.id===EID&&z.g;}));$("spRow").style.display=e?"":"none";if(!e)$("sp").checked=false;var on=e&&$("sp").checked;$("spBox").style.display=on?"":"none";$("accRow").style.display=on?"none":"";$("expRow").style.display=on?"none":"";if(on)$("ffRow").style.display="none";}
@@ -1261,7 +1262,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-13e",busy=false;
+(function(){var APP_BUILD="2026-12-13f",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
