@@ -91,7 +91,7 @@ button.nav:disabled{opacity:.3;cursor:default}
 details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:pointer;font-weight:600;padding:10px 0}details p{margin:0 0 12px;color:var(--mut);line-height:1.55}
 @media (min-width:760px){main{max-width:1040px;padding:24px}.tabs{left:50%;right:auto;width:100%;max-width:1040px;transform:translateX(-50%)}}
 @media (min-width:1400px){main{max-width:1280px}}
-.tgt{background:linear-gradient(135deg,var(--bg),transparent);border:1px solid var(--bd);border-radius:14px;padding:14px;text-align:center}.tgt>small{display:block;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.tgtin{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0 4px;font-size:32px;font-weight:700}.tgtin input{width:6.5ch;height:auto;font-size:32px;font-weight:700;border:none;border-radius:0;background:transparent;text-align:center;padding:0 2px;box-shadow:none}.tgtin input:focus{outline:none;border-bottom:2px solid var(--gold)}.tgth{color:var(--mut);font-size:12px}</style>
+.tgt{background:linear-gradient(135deg,var(--bg),transparent);border:1px solid var(--bd);border-radius:14px;padding:14px;text-align:center}.tgt>small{display:block;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.tgtin{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px 0 4px;font-size:32px;font-weight:700}.tgtin input{width:5ch;height:auto;font-size:32px;font-weight:700;border:none;border-radius:0;background:transparent;text-align:left;padding:0;margin-left:-2px;box-shadow:none}.tgtin input:focus{outline:none;border-bottom:2px solid var(--gold)}.tgth{color:var(--mut);font-size:12px}</style>
 </head>
 <body>
 <main>
@@ -1261,7 +1261,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-13d",busy=false;
+(function(){var APP_BUILD="2026-12-13e",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
