@@ -109,7 +109,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em">Monthly fund</div>
 <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="fundOnChk"> Use a monthly fund (set money aside for next month)</label>
 <div class="row" id="fundRow">
-<div><label>Fund balance when you started</label><input type="number" id="fs" inputmode="decimal" step="0.01" placeholder="0.00"></div>
+
 <div><label>Monthly target</label><input type="number" id="ft" inputmode="decimal" step="0.01" placeholder="1600"></div>
 </div>
 <div class="stats" id="fundStats" style="margin-top:10px">
@@ -288,7 +288,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <details><summary>I recorded something for next month. Does this month change?</summary><p>No. An entry dated next month only changes next month and the months after it. Current balance and net worth still count it, because they use everything recorded so far.</p></details>
 <h3 style="margin:14px 0 4px">Monthly fund</h3>
 <details><summary>What is the monthly fund?</summary><p>It is money you set aside now for next month's spending. Money you put into the fund is shown as Added for next month. Spending from the fund is recorded as fund spending, and it reduces the fund as you go. Turn it on when you want the fund shown.</p></details>
-<details><summary>What do the fund numbers mean?</summary><p><b>Fund balance when you started</b> is the amount the fund began the month with. You can set it for each month.<br><b>Added for next month</b> is what you put into the fund in this month.<br><b>This month's left</b> is the starting amount, plus money carried in from earlier months, minus fund spending dated in this month. If it is negative, you spent more from the fund this month than it held.<br><b>Fund balance now</b> is the fund's running total across all months: the starting amount, plus everything put in, minus everything spent from it. Net worth uses this number.</p></details>
+<details><summary>What do the fund numbers mean?</summary><p><b>Added for next month</b> is what you put into the fund in this month, including interest set to next month.<br><b>This month's left</b> is the fund balance at the start of this month, minus fund spending dated in this month, plus fund interest set to this month. If it is negative, you spent more from the fund this month than it held.<br><b>Fund balance now</b> is the fund balance at the start of this month, plus this month's money in and interest, minus this month's fund spending. The start of each month is the previous month's ending balance, so nothing needs to be entered by hand. Net worth uses this number.</p></details>
 <details><summary>I paid next month's bill from the fund this month. What happens?</summary><p>Fund spending lowers Fund balance now no matter which month it is dated in, so you always see what is really left. It lowers a month's left only when it is dated in that month. So a payment dated this month reduces this month's left, and next month's left starts from the amount carried forward.</p></details>
 <details><summary>What happens when the fund reaches zero?</summary><p>The fund balance now shows 0. Spending that is more than what is left shows as a negative left for the month it is dated in. You can keep recording entries; they count in the month they are dated.</p></details>
 <h3 style="margin:14px 0 4px">Bills and budgets</h3>
@@ -473,7 +473,7 @@ fixOrder();
 save();
 function planFor(ym){if(S.plans[ym])return S.plans[ym];var ks=Object.keys(S.plans).sort(),src=null;ks.forEach(function(k){if(k<ym)src=S.plans[k];});if(!src&&ks.length)src=S.plans[ks[0]];return {items:Object.assign({},src?src.items:{}),inc:src?src.inc:""};}
 function editPlan(){if(!S.plans[PM])S.plans[PM]=planFor(PM);return S.plans[PM];}
-function loadPlanInputs(){var p=planFor(PM);$("fs").value=fsShown(PM);try{$("pmLabel").textContent=new Date(PM+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}Object.keys(pinp).forEach(function(c){pinp[c].value=p.items[c]||"";});$("pin").value=p.inc||"";}
+function loadPlanInputs(){var p=planFor(PM);try{$("pmLabel").textContent=new Date(PM+"-01T12:00:00").toLocaleString("en-US",{month:"long",year:"numeric"});}catch(e){}Object.keys(pinp).forEach(function(c){pinp[c].value=p.items[c]||"";});$("pin").value=p.inc||"";}
 function applyOrder(){S.order.forEach(function(i){main.appendChild(cards[i]);});}
 function fixOrder(){var o=S.order;if(Array.isArray(o)&&o.length<cards.length&&o.every(function(x){return typeof x==="number"&&x>=0&&x<cards.length;})){cards.forEach(function(c,i){if(o.indexOf(i)<0)o.push(i);});}if(!Array.isArray(o)||o.length!==cards.length||o.some(function(x){return typeof x!=="number"||x<0||x>=cards.length;}))o=cards.map(function(c,i){return i;});S.order=o;}
 
@@ -703,7 +703,7 @@ $("accL").textContent=(t==="income"||t==="interest")?"Deposited to":e?"Paid from
 var pm={},pinp={},psub={};function buildPlan(){pm={};pinp={};$("plist").innerHTML="";
 var hd=document.createElement("div");hd.className="pl";hd.style.borderTop="0";hd.innerHTML="<span></span><small style=\"min-width:100px\"></small>";$("plist").appendChild(hd);
 psub={};groups(planOK).forEach(function(g){if(g[0]&&g[1].length){var sh=document.createElement("div");sh.className="pl"+secCls(g[0]);sh.style.fontWeight="700";var sn=document.createElement("span");sn.textContent=g[0];var sa=document.createElement("small");var sp2=document.createElement("small");sp2.style.minWidth="100px";sh.appendChild(sn);sh.appendChild(sp2);$("plist").appendChild(sh);psub[g[0]]={a:sa,p:sp2,cats:g[1]};}g[1].forEach(function(c){var r=document.createElement("div");r.className="pl";var n=document.createElement("span");n.textContent=c;var a=document.createElement("small");var inp=document.createElement("input");inp.type="number";inp.inputMode="decimal";inp.step="0.01";inp.placeholder="0";inp.oninput=function(){editPlan().items[c]=this.value;save();render();};r.appendChild(n);r.appendChild(inp);$("plist").appendChild(r);pm[c]=a;pinp[c]=inp;});});}buildPlan();
-$("fs").value=S.fs;$("ft").value=S.ft;$("pmon").value=PM;loadPlanInputs();
+$("ft").value=S.ft;$("pmon").value=PM;loadPlanInputs();
 
 var FIRST_MONTH="2026-11";
 function syncFloor(){var d=PM<=FIRST_MONTH;["mp","pp","bmp"].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.disabled=d;e.style.opacity=d?"0.3":"";e.style.pointerEvents=d?"none":"";});}
@@ -735,7 +735,6 @@ var BLT=bal("9999-12-31");S.accts.forEach(function(a){var x=Math.round(B[a.id]*1
 var bk=parseFloat(a.bank);if(a.kind==="card"&&!isNaN(bk))bk=-bk;
 if(!isNaN(bk)&&a.bank!==""){bt+=bk;nb++;var df=Math.round((bk-x)*100)/100;var cd=a.kind==="card";AR[a.id].d.textContent=df===0?(cd?"Matches what you owe":"Matches your bank"):cd?"You owe "+$$(Math.abs(df))+(df>0?" less":" more")+" than the tracker says":"Bank is "+$$(Math.abs(df))+(df>0?" higher":" lower")+" than the tracker";}
 else AR[a.id].d.textContent="";});
-var fLat=fundAt("9999-12-31");if(fLat!==null)$("fBal").textContent=$$(fLat);
 var pcv=$("pCard");if(pcv&&pcv.value&&document.activeElement!==$("pAmt")){var owe=B[pcv.value]<0?Math.round(-B[pcv.value]*100)/100:0;if(PAYLAST!==pcv.value+"|"+owe){PAYLAST=pcv.value+"|"+owe;$("pAmt").value=owe?String(owe):"";}}
 if($("pBal")&&pcv&&pcv.value){var pbv=Math.round((B[pcv.value]||0)*100)/100;$("pBal").textContent=$$(pbv);$("pBal").className=pbv<0?"neg":"";}
 var asm=$("aSum");if(asm){asm.innerHTML="";S.accts.forEach(function(a){var r=document.createElement("div");r.className="tx";r.style.cssText="padding:6px 0";var n=document.createElement("span");n.textContent=a.name;var b=document.createElement("b");var v=Math.round((B[a.id]||0)*100)/100;b.textContent=$$(v);if(v<0)b.className="neg";r.appendChild(n);r.appendChild(b);asm.appendChild(r);});}
@@ -872,7 +871,6 @@ $("pin").oninput=function(){editPlan().inc=this.value;save();render();};
 $("bwIn").oninput=function(){S.bw=this.value;save();render();};
 $("fpIn").oninput=function(){S.fpp=this.value;save();render();};
 $("fundOnChk").onchange=function(){S.fundOn=this.checked;save();render();};
-$("fs").oninput=function(){S.fsM=S.fsM||{};S.fsM[PM]=this.value;save();render();};
 $("ft").oninput=function(){S.ft=this.value;save();render();};
 var EID=null,SP=[];
 function setToday(f){var n=new Date(),d=new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10);if(f||$("date").value===today)$("date").value=d;today=d;}
@@ -907,7 +905,7 @@ $("rs").onclick=function(){var mm=$("bkm");var p;try{p=JSON.parse($("bkt").value
 if(!p||!Array.isArray(p.tx)||!Array.isArray(p.accts)||!p.accts.length){mm.textContent="That doesn’t look like a backup. Paste the full backup text first.";armed=false;return;}
 if(!armed){armed=true;mm.textContent="This replaces everything currently in the app. Tap Restore again to confirm.";return;}
 armed=false;S=p;syncCats();S.fs=S.fs||"";if(S.ft==null)S.ft="1600";S.seeded=true;if(!S.plans){S.plans={};S.plans[PM]={items:S.plan||{},inc:S.pin||""};}fixOrder();S.tx.forEach(function(t){if(!t.acct)t.acct=S.accts[0].id;});save();applyOrder();
-$("fs").value=S.fs;$("ft").value=S.ft;syncCats();buildPlan();loadPlanInputs();buildCats();fillCat($("type").value);
+$("ft").value=S.ft;syncCats();buildPlan();loadPlanInputs();buildCats();fillCat($("type").value);
 buildAcc();render();mm.textContent="Restored "+S.tx.length+" entries and "+S.accts.length+" account(s).";};
 cards.forEach(function(c,i){var h=c.querySelector("h2");var s=document.createElement("span");s.className="mv";[["▲",-1],["▼",1]].forEach(function(b){var bt=document.createElement("button");bt.textContent=b[0];bt.setAttribute("aria-label",b[1]<0?"Move section up":"Move section down");bt.onclick=function(){var k=S.order.indexOf(i),j=k+b[1];while(j>=0&&j<S.order.length&&cardPage(cards[S.order[j]])!==cardPage(cards[i]))j+=b[1];if(j<0||j>=S.order.length)return;var t=S.order[k];S.order[k]=S.order[j];S.order[j]=t;applyOrder();save();try{c.scrollIntoView({block:"center"});}catch(e){}};s.appendChild(bt);});h.appendChild(s);});
 applyOrder();
@@ -928,7 +926,7 @@ function nwItems(){if(!S.nw||!Array.isArray(S.nw.items))S.nw={items:[]};return S
 function r2(n){return Math.round(n*100)/100;}
 function todayStr(){return new Date().toLocaleDateString("en-CA");}
 function nwLatest(it,d){var best=null;it.snaps.forEach(function(x){if(x.d<=d&&(!best||x.d>=best.d))best=x;});return best;}
-function fundAt(d){if(!fundOn())return null;var fk0=fsBaseKey(d.slice(0,7)),v=fk0?(parseFloat(S.fsM[fk0])||0):(parseFloat(S.fs)||0);S.tx.forEach(function(t){if(t.date>d)return;if(fk0&&t.date.slice(0,7)<fk0)return;var dep=t.type==="fund",fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.billId||!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(dep||fe)v+=t.amt;else if(fx||fm)v-=fxa;});return Math.round(v*100)/100;}
+function fundAt(d){if(!fundOn())return null;var s=fsplit(d.slice(0,7));return Math.round((s.left+s.add)*100)/100;}
 function nwAt(d){var r=bal(d),cash=0,fundNow=0,cardOwed=0,fT=fundAt(d);S.accts.forEach(function(a){if(!a.nwOff){if(a.kind==="card")cardOwed-=r[a.id]||0;else if(a.kind==="fund")fundNow+=r[a.id]||0;else cash+=r[a.id]||0;}});if(fT!==null)fundNow=fT;var ta=0,td=0;nwItems().forEach(function(it){var x=nwLatest(it,d);if(!x)return;if(it.type==="debt")td+=x.amt;else ta+=x.amt;});td+=cardOwed;return {cash:r2(cash),fund:r2(fundNow),assets:r2(ta),debts:r2(td),net:r2(cash+fundNow+ta-td)};}
 function nwGroup(x){return x.type==="debt"?"debt":(x.type==="savings"||x.type==="retirement"?x.type:"investment");}
 function nwEditPop(it,cur){var t=todayStr();var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px";var bx=document.createElement("div");bx.className="card";bx.style.cssText="width:100%;max-width:380px;margin:0";var h=document.createElement("h2");h.textContent="Edit "+it.name;bx.appendChild(h);
@@ -986,10 +984,9 @@ function setupHams(){var first={};cards.forEach(function(c){var p=cardPage(c);if
  var pb=$("pageBills");var bc=pb?[].filter.call(pb.children,function(n){return n.classList&&n.classList.contains("card");})[0]:null;if(bc)first.bills=bc;
  Object.keys(first).forEach(function(p){var c=first[p];var h2=c.querySelector("h2");if(!h2||h2.parentNode!==c)return;var w=document.createElement("div");w.className="hwrap";c.insertBefore(w,h2);w.appendChild(h2);var b=document.createElement("button");b.className="ham";b.setAttribute("aria-label","Menu");b.textContent="\u2630";w.appendChild(b);});
 }
-function fsBaseKey(ym){var ks=Object.keys(S.fsM||{}).filter(function(k){return k<=ym;}).sort();return ks.length?ks[ks.length-1]:null;}
-function fsShown(ym){if(S.fsM&&S.fsM[ym]!==undefined)return S.fsM[ym];return fsBaseKey(ym)?"":(S.fs||"");}
-function fsplit(ym){if(!fundOn())return {left:0,add:0};var fk=fsBaseKey(ym),op=fk?(parseFloat(S.fsM[fk])||0):(parseFloat(S.fs)||0),sf=0,ad=0,le=0;S.tx.forEach(function(t){var tm=t.date.slice(0,7),dep=t.type==="fund",fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.billId||!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(tm,1):tm;if(tgt<ym){if(!fk||tgt>=fk)op+=t.amt;}else if(tgt===ym)le+=t.amt;else if(tm===ym)ad+=t.amt;return;}
-if(!dep&&!fx&&!fe&&!fm)return;if(tm<ym){if(!fk||tm>=fk){if(fx||fm)op-=fxa;else op+=t.amt;}}else if(tm===ym){if(dep)ad+=t.amt;else if(fe)le+=t.amt;else sf+=fxa;}});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
+function fundIds(){return S.accts.filter(function(a){return a.kind==="fund";}).map(function(a){return a.id;});}
+function fundOpen(ym){var b=bal(addM(ym,-1)+"-31"),s=0;fundIds().forEach(function(id){s+=(b[id]||0);});return Math.round(s*100)/100;}
+function fsplit(ym){if(!fundOn())return {left:0,add:0};var op=fundOpen(ym),sf=0,ad=0,le=0;S.tx.forEach(function(t){if(t.date.slice(0,7)!==ym)return;var dep=t.type==="fund",fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.billId||!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(ym,1):ym;if(tgt===ym)le+=t.amt;else ad+=t.amt;return;}if(dep)ad+=t.amt;else if(fx||fm)sf+=fxa;});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
 function bars(el,map,tot,pl){el.innerHTML="";var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]});
 if(!ks.length){var em=document.createElement("div");em.className="empty";em.textContent="Nothing this month.";el.appendChild(em);return;}
 ks.forEach(function(k){var w=document.createElement("div");w.style.marginBottom="10px";var h2=document.createElement("div");h2.className="bar";var a2=document.createElement("span");a2.textContent=k;var v=document.createElement("span");
@@ -1073,7 +1070,7 @@ function cmsg(s){$("cloud").textContent=s;var lw=$("loadWarn");if(lw)lw.style.di
 function queuePush(){if(!CL.ref||DEMO)return;clearTimeout(CL.t);CL.t=setTimeout(cpush,1500);}
 function cpush(){if(!CL.ref||!CL.ready||DEMO)return;if(S.tx.length===0&&(CL.cloudTx||0)>0){cmsg("Cloud save paused: this copy has no entries, so it won’t overwrite your cloud data.");return;}if(CL.busy){CL.dirty=true;return;}CL.busy=true;if(!S.updated)S.updated=Date.now();cmsg("Cloud save: saving…");
 CL.ref.set({json:JSON.stringify(S),updatedAt:S.updated}).then(function(){cmsg("Cloud save: saved at "+new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+".");}).catch(function(e){cmsg("Cloud save failed ("+((e&&e.code)||"error")+"). Your data is still saved on this device.");}).then(function(){CL.busy=false;if(CL.dirty){CL.dirty=false;cpush();}});}
-function adopt(p){endEdit();booting=true;S=p;migratePf();migrateFf();migrateMvFund();syncCats();S.fs=S.fs||"";if(S.ft==null)S.ft="1600";S.seeded=true;if(!S.plans)S.plans={};fixOrder();save();applyOrder();$("fs").value=S.fs;$("ft").value=S.ft;syncCats();buildPlan();loadPlanInputs();buildCats();fillCat($("type").value);buildAcc();render();booting=false;}
+function adopt(p){endEdit();booting=true;S=p;migratePf();migrateFf();migrateMvFund();syncCats();S.fs=S.fs||"";if(S.ft==null)S.ft="1600";S.seeded=true;if(!S.plans)S.plans={};fixOrder();save();applyOrder();$("ft").value=S.ft;syncCats();buildPlan();loadPlanInputs();buildCats();fillCat($("type").value);buildAcc();render();booting=false;}
 function csync(){if(!CL.ref||DEMO)return;cmsg("Cloud save: checking…");
 CL.ref.get().then(function(s){CL.ready=true;var d=s.exists?s.data():null;
 if(d&&d.json){var p=null;try{p=JSON.parse(d.json);}catch(e){}
@@ -1264,7 +1261,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-13b",busy=false;
+(function(){var APP_BUILD="2026-12-13c",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
