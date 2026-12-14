@@ -529,7 +529,7 @@ var PAYDAY_START="2026-11-04";
 function payPlan(){return S.payPlan||{freq:"biweekly",wd:3,d1:1,d2:15};}
 function fpnVal(ym){return S.fpnM&&S.fpnM[ym]!==undefined?S.fpnM[ym]:"";}
 function fpnSet(ym){return parseFloat(fpnVal(ym))>0;}
-function fpFromTarget(ym){var n=parseFloat(fpnVal(ym)),t=parseFloat(S.ft)||0;return n>0?Math.round(t/n*100)/100:0;}
+function fpFromTarget(ym){var n=parseFloat(fpnVal(ym)),t=goalFor(ym);return n>0?Math.round(t/n*100)/100:0;}
 function paydayKeys(ym){var out={};var pp=payPlan();var y=+ym.slice(0,4),mo=+ym.slice(5,7);var last=new Date(y,mo,0).getDate();if(pp.freq==="biweekly"){var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+last).slice(-2));var n=dn(S.payStart||PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}var ds=pp.freq==="semi"?[pp.d1,pp.d2]:[pp.d1];ds.forEach(function(d){var dd=Math.min(+d||1,last);out[ym+"-"+("0"+dd).slice(-2)]=1;});return out;}
 function nextYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){y++;m=1;}return y+"-"+(m<10?"0":"")+m;}
 function vbActive(v,ym){if(S.vbSkip&&S.vbSkip[ym]&&S.vbSkip[ym].indexOf(v.id)>=0)return false;return (!v.start||v.start<=ym)&&(!v.end||ym<v.end);}
@@ -662,9 +662,9 @@ function alab(a){return a.name+(a.kind==="card"?" (card)":a.kind==="fund"?" (fun
 function aname(id){var f=allAccts().filter(function(a){return a.id===id})[0];return f?f.name:"?";}
 function acctKey(a,ym){return null;}
 function acctShown(a,ym){var k=acctKey(a,ym);return k?a.bals[k]:a.start;}
-function bal(upto){var ym=upto?upto.slice(0,7):"9999-12";var r={},kq={};var fa=(S.accts.filter(function(a){return a.kind==="fund";})[0]||{}).id;allAccts().forEach(function(a){var k=acctKey(a,ym);kq[a.id]=k;r[a.id]=(a.kind==="card"?-1:1)*(parseFloat(k?a.bals[k]:a.start)||0);});
+function bal(upto){var ym=upto?upto.slice(0,7):"9999-12";var r={},kq={};var fa=(S.accts.filter(function(a){return a.kind==="fund";})[0]||{}).id;var cm=curYm(),fut=!!upto&&ym>cm&&ym<"9999",FM=addM(cm,1);allAccts().forEach(function(a){var k=acctKey(a,ym);kq[a.id]=k;r[a.id]=fut?0:(a.kind==="card"?-1:1)*(parseFloat(k?a.bals[k]:a.start)||0);});if(fut&&fa!==undefined)r[fa]=goalFor(cm);
 function okA(id,d){var k=kq[id];return !k||d.slice(0,7)>=k;}
-var ord=S.tx.slice().filter(function(t){return !upto||t.date<=upto;}).sort(function(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;var ka=(a.type==="expense"&&a.pf&&!a.ff)?1:0,kb=(b.type==="expense"&&b.pf&&!b.ff)?1:0;if(ka!==kb)return ka-kb;return a.id<b.id?-1:a.id>b.id?1:0;});
+var ord=S.tx.slice().filter(function(t){return (!upto||t.date<=upto)&&(!fut||t.date>=FM+"-01");}).sort(function(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;var ka=(a.type==="expense"&&a.pf&&!a.ff)?1:0,kb=(b.type==="expense"&&b.pf&&!b.ff)?1:0;if(ka!==kb)return ka-kb;return a.id<b.id?-1:a.id>b.id?1:0;});
 ord.forEach(function(t){
 if(t.type==="income"||t.type==="interest"||t.extIn){if(r[t.acct]!==undefined&&okA(t.acct,t.date))r[t.acct]+=t.amt;}
 else{if(r[t.acct]!==undefined&&okA(t.acct,t.date))r[t.acct]-=t.amt;if(t.to&&r[t.to]!==undefined&&okA(t.to,t.date))r[t.to]+=t.amt;
@@ -990,7 +990,9 @@ function setupHams(){var first={};cards.forEach(function(c){var p=cardPage(c);if
  Object.keys(first).forEach(function(p){var c=first[p];var h2=c.querySelector("h2");if(!h2||h2.parentNode!==c)return;var w=document.createElement("div");w.className="hwrap";c.insertBefore(w,h2);w.appendChild(h2);var b=document.createElement("button");b.className="ham";b.setAttribute("aria-label","Menu");b.textContent="\u2630";w.appendChild(b);});
 }
 function fundIds(){return S.accts.filter(function(a){return a.kind==="fund";}).map(function(a){return a.id;});}
-function fundOpen(ym){var b=bal(addM(ym,-1)+"-31"),s=0;fundIds().forEach(function(id){s+=(b[id]||0);});return Math.round(s*100)/100;}
+function curYm(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);}
+function goalFor(ym){return parseFloat(S.ft)||0;}
+function fundOpen(ym){if(ym===addM(curYm(),1))return Math.round(goalFor(curYm())*100)/100;var b=bal(addM(ym,-1)+"-31"),s=0;fundIds().forEach(function(id){s+=(b[id]||0);});return Math.round(s*100)/100;}
 function fsplit(ym){if(!fundOn())return {left:0,add:0};var op=fundOpen(ym),sf=0,ad=0,le=0;S.tx.forEach(function(t){if(t.date.slice(0,7)!==ym)return;var dep=t.type==="fund",fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.billId||!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(ym,1):ym;if(tgt===ym)le+=t.amt;else ad+=t.amt;return;}if(dep)ad+=t.amt;else if(fx||fm)sf+=fxa;});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
 function bars(el,map,tot,pl){el.innerHTML="";var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]});
 if(!ks.length){var em=document.createElement("div");em.className="empty";em.textContent="Nothing this month.";el.appendChild(em);return;}
@@ -1266,7 +1268,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-13l",busy=false;
+(function(){var APP_BUILD="2026-12-13m",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
