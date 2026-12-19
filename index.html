@@ -181,7 +181,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <div><label>Category</label><select id="cat"></select></div>
 </div>
 <div class="row" style="margin-top:8px;display:none" id="faRow"><div><label>From monthly fund (rest from the account above)</label><input type="number" id="fa" inputmode="decimal" step="0.01" placeholder="0.00"></div></div>
-<label class="chk" id="ffRow"><input type="checkbox" id="ff"> Counts toward monthly fund</label><label class="chk" id="fdRow" style="display:none"><input type="checkbox" id="fd"> Counts toward monthly fund</label>
+<label class="chk" id="ffRow"><input type="checkbox" id="ff"> Counts toward monthly fund</label><label class="chk" id="fdRow" style="display:none"><input type="checkbox" id="fd"> Counts toward next month's fund</label>
 <div class="hint" id="ffHint" style="display:none">To take this out of your fund instead of leaving it owed on the card, set one of your accounts to “Monthly fund account” in the Accounts section.</div>
 <label class="chk" id="fiRow"><input type="checkbox" id="fi"> Earned in the fund account (counts toward the fund)</label>
 <div id="fnRow" style="display:none;margin-top:6px"><label>Add to monthly fund</label><select id="fn"><option value="this">This month</option><option value="next">Next month</option></select></div>
@@ -515,7 +515,7 @@ var mv=[];S.tx.forEach(function(t){if(t.type==="expense"&&t.ff&&isCard(t.acct)){
 mv.forEach(function(m,i){S.tx.push({id:Date.now()+i+1000,date:m.date,type:"move",amt:m.amt,note:"Card payment \u2013 "+m.name,cat:"Transfer",ff:false,acct:m.from,to:m.to});});
 S.ffMig=true;if(mv.length)S.updated=Date.now();save();}
 function fillFilt(){var s=$("fAcc"),v=s.value;s.innerHTML="";var o=document.createElement("option");o.value="";o.textContent="All accounts";s.appendChild(o);S.accts.forEach(function(a){var q=document.createElement("option");q.value=String(a.id);q.textContent=a.name;s.appendChild(q);});s.value=v||"";var c=$("fCat"),cv=c.value;c.innerHTML="";var oc=document.createElement("option");oc.value="";oc.textContent="All categories";c.appendChild(oc);CATS.forEach(function(k){var q=document.createElement("option");q.value=k;q.textContent=k;c.appendChild(q);});c.value=cv||"";}
-function fnTog(){var ic=$("type").value==="income"||$("type").value==="interest";var mv=$("type").value==="move"&&$("fdRow").style.display!=="none"&&$("fd").checked;$("fnRow").style.display=((ic&&$("fi").checked)||mv)?"":"none";}
+function fnTog(){var ic=$("type").value==="income"||$("type").value==="interest";$("fnRow").style.display=(ic&&$("fi").checked)?"":"none";}
 function faTog(){var on=$("type").value==="expense"&&fundCat($("cat").value);$("faRow").style.display=on?"":"none";if(on&&EID===null)faDefault();}
 function faDefault(){var amt=parseFloat($("amt").value)||0,cat=$("cat").value,ym=($("date").value||today).slice(0,7);var pl=planFor(ym).items[cat],plan=parseFloat(pl)||0;var spent=0;S.tx.forEach(function(t){if(t.type==="expense"&&t.date.slice(0,7)===ym&&t.cat===cat&&(t.ff||fundCat(t.cat))){spent+=(!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;}});var remain=plan>0?Math.max(0,plan-spent):amt;$("fa").value=String(Math.round(Math.min(amt,remain)*100)/100);}
 function ffTog(){var t=$("type").value,k=kindOf($("acc").value);var on=(t==="expense"||t==="move")&&k==="fund";$("ffRow").style.display=on?"":"none";if(!on)$("ff").checked=false;}
@@ -809,7 +809,7 @@ if(mx&&!xname){$("ext").focus();return;}
 if(ty==="move"&&!mx&&(!to||to===ac)){$("acc2").focus();return;}
 var t={id:Date.now(),date:$("date").value,type:ty,amt:Math.round(a*100)/100,note:$("note").value.trim(),cat:ty==="move"?"Transfer":$("cat").value,ff:(e2||ty==="move")&&!inX&&$("ff").checked,acct:ac};
 if(mx){t.ext=xname;if(inX)t.extIn=true;}
-if(ty==="move"&&!mx&&to&&kindOf(to)==="fund"&&$("fd").checked){t.fdep=true;if($("fn").value==="next")t.fn="next";}
+if(ty==="move"&&!mx&&to&&kindOf(to)==="fund"&&$("fd").checked)t.fdep=true;
 if(ty==="income"||ty==="interest")t.fi=$("fi").checked;if(t.fi&&$("fn").value==="next")t.fn="next";
 if(e2&&!$("ff").checked&&$("pf").value&&isCard(ac))t.pf=Number($("pf").value);
 if((ty==="fund"||ty==="move")&&to&&to!==ac)t.to=to;
@@ -998,7 +998,7 @@ function fundIds(){return S.accts.filter(function(a){return a.kind==="fund";}).m
 function curYm(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);}
 function goalFor(ym){return parseFloat(S.ft)||0;}
 function fundOpen(ym){if(ym===addM(curYm(),1))return fsplit(curYm()).add;var b=bal(addM(ym,-1)+"-31"),s=0;fundIds().forEach(function(id){s+=(b[id]||0);});return Math.round(s*100)/100;}
-function fsplit(ym){if(!fundOn()||ym>addM(curYm(),1))return {left:0,add:0};var op=fundOpen(ym),sf=0,ad=0,le=0;S.tx.forEach(function(t){if(t.date.slice(0,7)!==ym)return;var dep=t.type==="fund"||(t.type==="move"&&!!t.fdep&&kindOf(t.to)==="fund"),fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.billId||!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(ym,1):ym;if(tgt===ym)le+=t.amt;else ad+=t.amt;return;}if(dep){if(t.type==="move"&&t.fn!=="next")le+=t.amt;else ad+=t.amt;}else if(fx||fm)sf+=fxa;});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
+function fsplit(ym){if(!fundOn()||ym>addM(curYm(),1))return {left:0,add:0};var op=fundOpen(ym),sf=0,ad=0,le=0;S.tx.forEach(function(t){if(t.date.slice(0,7)!==ym)return;var dep=t.type==="fund"||(t.type==="move"&&!!t.fdep&&kindOf(t.to)==="fund"),fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.billId||!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(ym,1):ym;if(tgt===ym)le+=t.amt;else ad+=t.amt;return;}if(dep)ad+=t.amt;else if(t.type==="move"&&kindOf(t.to)==="fund"&&kindOf(t.acct)!=="fund")le+=t.amt;else if(fx||fm)sf+=fxa;});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
 function bars(el,map,tot,pl){el.innerHTML="";var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]});
 if(!ks.length){var em=document.createElement("div");em.className="empty";em.textContent="Nothing this month.";el.appendChild(em);return;}
 ks.forEach(function(k){var w=document.createElement("div");w.style.marginBottom="10px";var h2=document.createElement("div");h2.className="bar";var a2=document.createElement("span");a2.textContent=k;var v=document.createElement("span");
@@ -1273,7 +1273,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-19c",busy=false;
+(function(){var APP_BUILD="2026-12-19d",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
