@@ -1156,7 +1156,7 @@ function acctRender(){var box=$("acctBox");if(!box)return;box.innerHTML="";
 
 
 function fmtDate(s){var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],p=s.split("-");return m[+p[1]-1]+" "+(+p[2])+", "+p[0];}
-function notesGet(){var a=[];try{a=JSON.parse(localStorage.getItem("be-notes")||"[]");}catch(e){}var cs=new Date(Date.now()-30*86400000).toLocaleDateString("en-CA");var keep=a.filter(function(n){return n.d>=cs;});if(keep.length!==a.length)notesSet(keep);return keep;}
+function notesGet(){var a=[];try{a=JSON.parse(localStorage.getItem("be-notes")||"[]");}catch(e){}var cs=new Date(Date.now()-30*86400000).toLocaleDateString("en-CA");var keep=a.filter(function(n){return n.kind==="update"||n.d>=cs;});if(keep.length!==a.length)notesSet(keep);return keep;}
 function notesSet(a){try{localStorage.setItem("be-notes",JSON.stringify(a.slice(0,100)));}catch(e){}}
 function bellRender(){var dot=$("bellDot");if(!dot)return;dot.style.display=notesGet().some(function(n){return !n.read;})?"":"none";}
 function addNote(kind,text){var a=notesGet();a.unshift({id:String(Date.now()+Math.random()),d:todayStr(),text:text,kind:kind,read:false});notesSet(a);bellRender();}
@@ -1172,7 +1172,7 @@ function notesRender(){var box=$("noteList");if(!box)return;box.innerHTML="";var
   var d=document.createElement("div");d.style.cssText="color:var(--mut);font-size:13px";d.textContent=fmtDate(n.d)+(n.kind==="update"?" · Update":n.kind==="reminder"?" · Reminder":"");var t=document.createElement("div");t.textContent=n.text;r.appendChild(d);r.appendChild(t);box.appendChild(r);});
  notesSet(a.map(function(n){n.read=true;return n;}));bellRender();}
 
-acctRender();try{checkUpdates();bellRender();$("seeUpd").onclick=function(){showPage("updates");};var bellBack="home";$("bellBtn").onclick=function(){if(cur==="notes"){showPage(bellBack||"home");}else{bellBack=cur;showPage("notes");}};$("noteClear").onclick=function(){notesSet([]);notesRender();};}catch(e){}function frozenSnap(ym){return null;}
+acctRender();try{checkUpdates();bellRender();$("seeUpd").onclick=function(){showPage("updates");};var bellBack="home";$("bellBtn").onclick=function(){if(cur==="notes"){showPage(bellBack||"home");}else{bellBack=cur;showPage("notes");}};$("noteClear").onclick=function(){notesSet(notesGet().filter(function(n){return n.kind==="update";}));notesRender();};}catch(e){}function frozenSnap(ym){return null;}
 function cardKey(c){var h=c.querySelector("h2");return c.id||(h?h.textContent.replace(/[▲▼]/g,"").trim():"");}
 function isNavRow(e){return !!(e.querySelector&&(e.querySelector("#month")||e.querySelector("#pmon")));}
 function bodyHTML(c){return [].filter.call(c.children,function(e){return e.tagName!=="H2"&&!e.classList.contains("snapwrap")&&!isNavRow(e);}).map(function(e){return e.outerHTML.replace(/ class="snaphide"/g,"").replace(/ snaphide/g,"");}).join("");}
@@ -1273,7 +1273,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-19a",busy=false;
+(function(){var APP_BUILD="2026-12-19b",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
