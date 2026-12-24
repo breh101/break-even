@@ -997,7 +997,7 @@ function setupHams(){var first={};cards.forEach(function(c){var p=cardPage(c);if
 function fundIds(){return S.accts.filter(function(a){return a.kind==="fund";}).map(function(a){return a.id;});}
 function curYm(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);}
 function goalFor(ym){return parseFloat(S.ft)||0;}
-function fundOpen(ym){if(ym===addM(curYm(),1))return fsplit(curYm()).add;var b=bal(addM(ym,-1)+"-31"),s=0;fundIds().forEach(function(id){s+=(b[id]||0);});return Math.round(s*100)/100;}
+function fundOpen(ym){if(ym===addM(curYm(),1)){var c=fsplit(curYm());return Math.round((c.add+Math.min(0,c.left))*100)/100;}var b=bal(addM(ym,-1)+"-31"),s=0;fundIds().forEach(function(id){s+=(b[id]||0);});return Math.round(s*100)/100;}
 function fsplit(ym){if(!fundOn()||ym>addM(curYm(),1))return {left:0,add:0};var op=fundOpen(ym),sf=0,ad=0,le=0;S.tx.forEach(function(t){if(t.date.slice(0,7)!==ym)return;var dep=t.type==="fund",fx=t.type==="expense"&&kindOf(t.acct)==="fund"&&(!!t.billId||!!t.ff||fundCat(t.cat)||billManual(t)),fe=(t.type==="income"||t.type==="interest")&&isFI(t),fm=t.type==="move"&&kindOf(t.acct)==="fund"&&kindOf(t.to)!=="fund"&&!!t.ff;var fxa=(fx&&!t.ff&&t.fundAmt!=null)?t.fundAmt:t.amt;if(fe){var tgt=t.fn==="next"?addM(ym,1):ym;if(tgt===ym)le+=t.amt;else ad+=t.amt;return;}if(dep)ad+=t.amt;else if(t.type==="move"&&kindOf(t.to)==="fund"&&kindOf(t.acct)!=="fund")le+=t.amt;else if(fx||fm)sf+=fxa;});return {left:Math.round((op-sf+le)*100)/100,add:Math.round(ad*100)/100};}
 function bars(el,map,tot,pl){el.innerHTML="";var ks=Object.keys(map).sort(function(a,b){return map[b]-map[a]});
 if(!ks.length){var em=document.createElement("div");em.className="empty";em.textContent="Nothing this month.";el.appendChild(em);return;}
@@ -1273,7 +1273,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-19e",busy=false;
+(function(){var APP_BUILD="2026-12-24a",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
