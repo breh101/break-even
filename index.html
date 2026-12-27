@@ -197,6 +197,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <div class="row" style="margin-bottom:8px"><div style="flex:2 1 100%"><label>Search</label><input type="text" id="fSearch" placeholder="Note, category, account, or amount"></div></div>
 <div class="row" style="margin-bottom:8px"><div><label>Account</label><select id="fAcc"></select></div><div><label>Category</label><select id="fCat"></select></div></div>
 <div class="row" style="margin-bottom:8px;align-items:flex-end"><div><label>Min amount</label><input type="number" id="fMin" inputmode="decimal" step="0.01" placeholder="Any"></div><div><label>Max amount</label><input type="number" id="fMax" inputmode="decimal" step="0.01" placeholder="Any"></div><label class="chk" style="margin:0 0 10px"><input type="checkbox" id="fPay"> Payments only</label></div>
+<button class="rm" id="fClear" style="margin:0 0 10px">Clear filters</button>
 <button class="p" id="addEntryBtn" style="margin:6px 0 10px">+ Add entry</button>
 <div id="list"></div>
 </div>
@@ -864,7 +865,7 @@ $("bcan").onclick=function(){bformReset();};
 $("addBillBtn").onclick=function(){bformReset();openBillSheet("Add bill");};
 $("addBudgetBtn").onclick=function(){vbReset();openFormSheet("budgets","vbForm","Add budget");};
 $("bA").onchange=bSTog;
-$("fAcc").onchange=render;$("fCat").onchange=render;$("fPay").onchange=render;$("fSearch").oninput=render;$("fMin").oninput=render;$("fMax").oninput=render;
+$("fClear").onclick=function(){$("fSearch").value="";$("fAcc").value="";$("fCat").value="";$("fMin").value="";$("fMax").value="";$("fPay").checked=false;render();};$("fAcc").onchange=render;$("fCat").onchange=render;$("fPay").onchange=render;$("fSearch").oninput=render;$("fMin").oninput=render;$("fMax").oninput=render;
 $("ak").onchange=function(){$("asL").textContent=this.value==="card"?"Amount you owe now (− if it’s a credit)":"Starting balance";};
 $("acc").onchange=function(){pfTog();fiTog();fiAuto();ffTog();fnTog();toTog();extTog();catLock();};
 $("acc2").onchange=function(){extTog();catLock();};$("fd").onchange=function(){fnTog();};
@@ -1273,7 +1274,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-26a",busy=false;
+(function(){var APP_BUILD="2026-12-27a",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
