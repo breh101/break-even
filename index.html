@@ -680,6 +680,7 @@ return r;}
 function fillSel(sel,none){var v=sel.value;sel.innerHTML="";
 if(none){var o=document.createElement("option");o.value="";o.textContent="None (outside my accounts)";sel.appendChild(o);}
 S.accts.forEach(function(a){var o=document.createElement("option");o.value=a.id;o.textContent=alab(a);sel.appendChild(o);});
+if($("type").value==="move"&&(sel.id==="acc"||sel.id==="acc2")){var xo3=document.createElement("option");xo3.value="ext";xo3.textContent="Outside my accounts";sel.appendChild(xo3);}
 if(v&&sel.querySelector('option[value="'+v+'"]'))sel.value=v;}
 function field(lbl,val,fn){var d=document.createElement("div");var l=document.createElement("label");l.textContent=lbl;var i=document.createElement("input");i.type="number";i.inputMode="decimal";i.step="0.01";i.value=val===undefined?"":val;i.oninput=function(){fn(this.value)};d.appendChild(l);d.appendChild(i);pmBtn(i);return d;}
 
@@ -1274,7 +1275,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-29a",busy=false;
+(function(){var APP_BUILD="2026-12-29b",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
