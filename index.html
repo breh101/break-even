@@ -450,10 +450,11 @@ syncCats();
 function secOf(c){var s=S.cmap[c];return S.secs.indexOf(s)>-1?s:"Ungrouped";}
 function planOK(c){return !(S.tx.some(function(t){return t.cat===c;})&&!S.tx.some(function(t){return t.cat===c&&t.type==="expense";}));}
 function groups(f){var L=f?CATS.filter(f):CATS.slice();if(!S.secs.length)return [["",L]];var g=S.secs.map(function(n){return [n,L.filter(function(c){return secOf(c)===n;})];}),u=L.filter(function(c){return secOf(c)==="Ungrouped";});if(u.length)g.push(["Ungrouped",u]);return g;}
+function catOk(c){return $("type").value!=="move"||c==="Transfer"||secOf(c)==="Transfer";}
 function fillCat(){var s=$("cat"),v=s.value,all=[];s.innerHTML="";
 function op(c){var o=document.createElement("option");o.value=o.textContent=c;all.push(c);return o;}
-if(S.secs.length){groups().forEach(function(g){var og=document.createElement("optgroup");og.label=g[0];g[1].forEach(function(c){og.appendChild(op(c));});s.appendChild(og);});}else CATS.forEach(function(c){s.appendChild(op(c));});
-if(v&&all.indexOf(v)>-1)s.value=v;}
+if(S.secs.length){groups().forEach(function(g){var og=document.createElement("optgroup");og.label=g[0];g[1].forEach(function(c){if(catOk(c))og.appendChild(op(c));});if(og.children.length)s.appendChild(og);});}else CATS.forEach(function(c){if(catOk(c))s.appendChild(op(c));});
+if(v&&all.indexOf(v)>-1)s.value=v;if($("type").value==="move"&&all.indexOf(s.value)<0)s.value="Transfer";}
 var today=new Date();today=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $("date").value=today;$("month").value=today.slice(0,7);
 
@@ -1277,7 +1278,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30h",busy=false;
+(function(){var APP_BUILD="2026-12-30i",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
