@@ -239,7 +239,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 </div>
 </div>
 <section id="pageBills" style="display:none">
-<div class="card"><h2>Bills Calendar</h2><div id="bCal"></div><div id="payBox" style="text-align:center;margin-top:10px"><label for="payFreq" style="font-size:14px;color:var(--mut)">Payday schedule</label><div style="margin-top:4px"><select id="payFreq" style="max-width:200px"><option value="biweekly">Biweekly</option><option value="semi">Semi-monthly</option><option value="monthly">Monthly</option></select></div><div id="payWdRow" style="margin-top:6px"><label for="payWd" style="font-size:14px;color:var(--mut)">Day of the week</label><div style="margin-top:4px"><select id="payWd" style="max-width:200px"></select></div></div><div id="payDRow" style="margin-top:6px"><label id="payDLbl" style="font-size:14px;color:var(--mut)">Day of the month</label><div style="margin-top:4px;display:flex;gap:8px;justify-content:center"><select id="payD1" style="max-width:110px"></select><select id="payD2" style="max-width:110px;display:none"></select></div></div></div></div>
+<div class="card"><h2>Bills Calendar</h2><div id="bCal"></div><div id="payBox" style="text-align:center;margin-top:10px"><label for="payFreq" style="font-size:14px;color:var(--mut)">Payday schedule</label><div style="margin-top:4px"><select id="payFreq" style="max-width:200px"><option value="biweekly">Biweekly</option><option value="semi">Semi-monthly</option><option value="monthly">Monthly</option></select></div><div id="payWdRow" style="margin-top:6px"><label for="payWd" style="font-size:14px;color:var(--mut)">Day of the week</label><div style="margin-top:4px"><select id="payWd" style="max-width:200px"></select></div></div><div id="payDRow" style="margin-top:6px"><label id="payDLbl" style="font-size:14px;color:var(--mut)">Day of the month</label><div style="margin-top:4px;display:flex;gap:8px;justify-content:center"><select id="payD1" style="max-width:110px"></select><select id="payD2" style="max-width:110px;display:none"></select></div></div></div><div style="margin-top:12px"><label style="font-size:14px;color:var(--mut)">Move one payday (holidays)</label><div style="margin-top:4px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap"><input type="date" id="pmFrom" style="max-width:150px"><span style="color:var(--mut)">to</span><input type="date" id="pmTo" style="max-width:150px"><button class="p" id="pmAdd" style="margin:0;width:auto">Move</button></div><div id="pmList" style="margin-top:6px;font-size:14px"></div></div></div></div>
 
 <div class="card"><h2>Bills</h2>
 <div class="row" style="flex-wrap:nowrap"><button class="nav" id="bmp" aria-label="Previous month">‹</button><div id="bmLabel" style="flex:1;text-align:center;font-weight:700;align-self:center"></div><button class="nav" id="bmn" aria-label="Next month">›</button></div>
@@ -533,7 +533,8 @@ function fppVal(ym){return S.fppM&&S.fppM[ym]!==undefined?S.fppM[ym]:(S.fpp===un
 function fpnVal(ym){return S.fpnM&&S.fpnM[ym]!==undefined?S.fpnM[ym]:"";}
 function fpnSet(ym){return parseFloat(fpnVal(ym))>0;}
 function fpFromTarget(ym){var n=parseFloat(fpnVal(ym)),t=goalFor(ym);return n>0?Math.round(t/n*100)/100:0;}
-function paydayKeys(ym){var out={};var pp=payPlan();var y=+ym.slice(0,4),mo=+ym.slice(5,7);var last=new Date(y,mo,0).getDate();if(pp.freq==="biweekly"){var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+last).slice(-2));var n=dn(S.payStart||PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}var ds=pp.freq==="semi"?[pp.d1,pp.d2]:[pp.d1];ds.forEach(function(d){var dd=Math.min(+d||1,last);out[ym+"-"+("0"+dd).slice(-2)]=1;});return out;}
+function paydayKeys(ym){var b=paydayKeysBase(ym),mv=S.payMv||{},out={};Object.keys(b).forEach(function(k){if(!mv[k])out[k]=1;});Object.keys(mv).forEach(function(k){if(mv[k].slice(0,7)===ym)out[mv[k]]=1;});return out;}
+function paydayKeysBase(ym){var out={};var pp=payPlan();var y=+ym.slice(0,4),mo=+ym.slice(5,7);var last=new Date(y,mo,0).getDate();if(pp.freq==="biweekly"){var ms=dn(ym+"-01"),me=dn(ym+"-"+("0"+last).slice(-2));var n=dn(S.payStart||PAYDAY_START);if(n<ms)n+=Math.ceil((ms-n)/14)*14;for(;n<=me;n+=14)out[dstr(n)]=1;return out;}var ds=pp.freq==="semi"?[pp.d1,pp.d2]:[pp.d1];ds.forEach(function(d){var dd=Math.min(+d||1,last);out[ym+"-"+("0"+dd).slice(-2)]=1;});return out;}
 function nextYm(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){y++;m=1;}return y+"-"+(m<10?"0":"")+m;}
 function vbActive(v,ym){if(S.vbSkip&&S.vbSkip[ym]&&S.vbSkip[ym].indexOf(v.id)>=0)return false;return (!v.start||v.start<=ym)&&(!v.end||ym<v.end);}
 function vbEff(v,ym){var o=S.vbOv&&S.vbOv[ym]?S.vbOv[ym][v.id]:undefined;if(o!=null)return o;var best=null;(v.hist||[]).forEach(function(x){if(x.from<=ym&&(!best||x.from>best.from))best=x;});return best?best.amt:v.amt;}
@@ -677,6 +678,7 @@ if(t.type==="expense"&&t.pf&&!t.ff&&isCard(t.acct)){
  if(r[t.pf]!==undefined&&r[t.acct]<0&&okA(t.pf,t.date)&&okA(t.acct,t.date)){var pay=-r[t.acct];r[t.acct]+=pay;r[t.pf]-=pay;}
 }else{var sp=t.type==="expense"?(t.ff&&!t.billId&&fa&&isCard(t.acct)?fa:0):0;if(sp&&sp!==t.acct){if(r[sp]!==undefined&&okA(sp,t.date))r[sp]-=t.amt;if(r[t.acct]!==undefined&&okA(t.acct,t.date))r[t.acct]+=t.amt;}}}});
 return r;}
+function pmRender(){var box=$("pmList");if(!box)return;box.innerHTML="";var mv=S.payMv||{};Object.keys(mv).sort().forEach(function(k){var r=document.createElement("div");r.style.cssText="display:flex;justify-content:center;gap:8px;align-items:center;padding:3px 0";var tx=document.createElement("span");tx.textContent=fmtDate(k)+" moved to "+fmtDate(mv[k]);var rb=document.createElement("button");rb.className="rm";rb.textContent="Remove";rb.style.width="auto";rb.onclick=function(){delete S.payMv[k];save();pmRender();buildPlan();loadPlanInputs();render();renderBills();};r.appendChild(tx);r.appendChild(rb);box.appendChild(r);});}
 function fillSel(sel,none){var v=sel.value;sel.innerHTML="";
 if(none){var o=document.createElement("option");o.value="";o.textContent="None (outside my accounts)";sel.appendChild(o);}
 S.accts.forEach(function(a){var o=document.createElement("option");o.value=a.id;o.textContent=alab(a);sel.appendChild(o);});
@@ -866,7 +868,7 @@ $("bcan").onclick=function(){bformReset();};
 $("addBillBtn").onclick=function(){bformReset();openBillSheet("Add bill");};
 $("addBudgetBtn").onclick=function(){vbReset();openFormSheet("budgets","vbForm","Add budget");};
 $("bA").onchange=bSTog;
-$("fClear").onclick=function(){$("fSearch").value="";$("fAcc").value="";$("fCat").value="";$("fMin").value="";$("fMax").value="";$("fPay").checked=false;render();};$("fAcc").onchange=render;$("fCat").onchange=render;$("fPay").onchange=render;$("fSearch").oninput=render;$("fMin").oninput=render;$("fMax").oninput=render;
+$("pmAdd").onclick=function(){var f=$("pmFrom").value,t=$("pmTo").value;if(!f||!t){window.alert("Pick the payday to move and the new date.");return;}S.payMv=S.payMv||{};S.payMv[f]=t;save();$("pmFrom").value="";$("pmTo").value="";pmRender();buildPlan();loadPlanInputs();render();renderBills();};$("fClear").onclick=function(){$("fSearch").value="";$("fAcc").value="";$("fCat").value="";$("fMin").value="";$("fMax").value="";$("fPay").checked=false;render();};$("fAcc").onchange=render;$("fCat").onchange=render;$("fPay").onchange=render;$("fSearch").oninput=render;$("fMin").oninput=render;$("fMax").oninput=render;
 $("ak").onchange=function(){$("asL").textContent=this.value==="card"?"Amount you owe now (− if it’s a credit)":"Starting balance";};
 $("acc").onchange=function(){pfTog();fiTog();fiAuto();ffTog();fnTog();toTog();extTog();catLock();};
 $("acc2").onchange=function(){extTog();catLock();};$("fd").onchange=function(){fnTog();};
@@ -1174,7 +1176,7 @@ function notesRender(){var box=$("noteList");if(!box)return;box.innerHTML="";var
   var d=document.createElement("div");d.style.cssText="color:var(--mut);font-size:13px";d.textContent=fmtDate(n.d)+(n.kind==="update"?" · Update":n.kind==="reminder"?" · Reminder":"");var t=document.createElement("div");t.textContent=n.text;r.appendChild(d);r.appendChild(t);box.appendChild(r);});
  notesSet(a.map(function(n){n.read=true;return n;}));bellRender();}
 
-acctRender();try{checkUpdates();bellRender();$("seeUpd").onclick=function(){showPage("updates");};var bellBack="home";$("bellBtn").onclick=function(){if(cur==="notes"){showPage(bellBack||"home");}else{bellBack=cur;showPage("notes");}};$("noteClear").onclick=function(){notesSet(notesGet().filter(function(n){return n.kind==="update";}));notesRender();};}catch(e){}function frozenSnap(ym){return null;}
+acctRender();try{pmRender();checkUpdates();bellRender();$("seeUpd").onclick=function(){showPage("updates");};var bellBack="home";$("bellBtn").onclick=function(){if(cur==="notes"){showPage(bellBack||"home");}else{bellBack=cur;showPage("notes");}};$("noteClear").onclick=function(){notesSet(notesGet().filter(function(n){return n.kind==="update";}));notesRender();};}catch(e){}function frozenSnap(ym){return null;}
 function cardKey(c){var h=c.querySelector("h2");return c.id||(h?h.textContent.replace(/[▲▼]/g,"").trim():"");}
 function isNavRow(e){return !!(e.querySelector&&(e.querySelector("#month")||e.querySelector("#pmon")));}
 function bodyHTML(c){return [].filter.call(c.children,function(e){return e.tagName!=="H2"&&!e.classList.contains("snapwrap")&&!isNavRow(e);}).map(function(e){return e.outerHTML.replace(/ class="snaphide"/g,"").replace(/ snaphide/g,"");}).join("");}
@@ -1275,7 +1277,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-29c",busy=false;
+(function(){var APP_BUILD="2026-12-29d",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
