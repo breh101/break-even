@@ -618,7 +618,7 @@ function showDayBills(ym,dd,rows){var key=ym+"-"+("0"+dd).slice(-2);var list=row
  var hd=document.createElement("div");hd.style.cssText="font-weight:800;font-size:16px;margin-bottom:10px;text-align:center";hd.textContent=new Date(key+"T12:00:00").toLocaleString("en-US",{weekday:"long",month:"long",day:"numeric"});box.appendChild(hd);
  if(!list.length){var e=document.createElement("div");e.className="empty";e.textContent="No bills due this day.";box.appendChild(e);}
  list.forEach(function(r){var tx=billTx(r.b,r.due);var row=document.createElement("div");row.className="tx";row.style.cssText="padding:8px 0";var l=document.createElement("span");l.textContent=r.b.name;var rt=document.createElement("span");rt.style.cssText="text-align:right";var amt=document.createElement("b");amt.textContent=$$(r.b.amt);var st=document.createElement("div");st.style.cssText="font-size:12px;color:var(--mut)";st.textContent=tx?"Paid":(r.due<today?"Overdue":"Unpaid");rt.appendChild(amt);rt.appendChild(st);row.appendChild(l);row.appendChild(rt);box.appendChild(row);});
- if(paydayKeys(ym)[key]){var pdr=document.createElement("div");pdr.className="tx";pdr.style.cssText="padding:8px 0";var pdl=document.createElement("span");pdl.textContent="\ud83e\udd11 Payday";var pdb=document.createElement("b");pdb.className="pos";pdb.textContent="";pdr.appendChild(pdl);pdr.appendChild(pdb);box.appendChild(pdr);}
+ if(paydayKeys(ym)[key]){var pdr=document.createElement("div");pdr.className="tx";pdr.style.cssText="padding:8px 0";var pdl=document.createElement("span");pdl.textContent="\ud83e\udd11 Payday";var pdb=document.createElement("b");pdb.className="pos";pdb.textContent="";pdr.appendChild(pdl);pdr.appendChild(pdb);var pdk=key;var pmv=S.payMv||{};Object.keys(pmv).forEach(function(k){if(pmv[k]===key)pdk=k;});var pdbtn=document.createElement("button");pdbtn.textContent="\u270e Move payday";pdbtn.className="rm";pdbtn.style.cssText="width:auto;margin:0 0 0 10px";pdbtn.onclick=function(){ov.remove();payMoveOpen(pdk);};pdr.appendChild(pdbtn);box.appendChild(pdr);}
  var cl=document.createElement("button");cl.className="p";cl.textContent="Close";cl.style.marginTop="12px";box.appendChild(cl);
  ov.appendChild(box);document.body.appendChild(ov);
  var close=function(){if(ov.parentNode)ov.parentNode.removeChild(ov);};cl.onclick=close;
@@ -630,7 +630,7 @@ function renderCal(ym,rows){var el=$("bCal");el.innerHTML="";var y=+ym.slice(0,4
  for(var d=1;d<=last;d++){var cell=document.createElement("div");cell.style.cssText="border:1px solid var(--bd);border-radius:8px;min-height:60px;padding:3px;font-size:11px;overflow:hidden;cursor:pointer";cell.onclick=(function(dd){return function(){showDayBills(ym,dd,rows);};})(d);
   var n=document.createElement("div");n.textContent=d;n.style.fontWeight="700";if(ym+"-"+("0"+d).slice(-2)===today){cell.style.border="2px solid var(--ac)";n.style.color="var(--ac)";}cell.appendChild(n);
   rows.filter(function(r){return +r.due.slice(8)===d;}).forEach(function(r){var tx=billTx(r.b,r.due);var c=document.createElement("div");c.textContent=(tx?"\u2713 ":"")+r.b.name;c.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:"+(tx?"var(--pos)":"var(--tx)");cell.appendChild(c);});
-  if(paydayKeys(ym)[ym+"-"+("0"+d).slice(-2)]){var pdc=document.createElement("div");pdc.style.cssText="overflow:hidden;white-space:nowrap;color:var(--gold);font-weight:700";pdc.textContent="\ud83e\udd11 Payday ";var pde=document.createElement("button");pde.textContent="\u270e";pde.setAttribute("aria-label","Move payday");pde.style.cssText="border:0;background:none;color:var(--gold);font-size:12px;padding:0 2px;cursor:pointer";var pdSrc=ym+"-"+("0"+d).slice(-2);var mvMap=S.payMv||{};Object.keys(mvMap).forEach(function(k){if(mvMap[k]===pdSrc)pdSrc=k;});pde.onclick=function(e){e.stopPropagation();payMoveOpen(pdSrc);};pdc.appendChild(pde);cell.appendChild(pdc);}
+  if(paydayKeys(ym)[ym+"-"+("0"+d).slice(-2)]){var pdc=document.createElement("div");pdc.textContent="\ud83e\udd11 Payday";pdc.style.cssText="overflow:hidden;white-space:nowrap;color:var(--gold);font-weight:700";cell.appendChild(pdc);}
   grid.appendChild(cell);}
  el.appendChild(grid);}
 var VBEDIT=null;
@@ -1277,7 +1277,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30a",busy=false;
+(function(){var APP_BUILD="2026-12-30b",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
