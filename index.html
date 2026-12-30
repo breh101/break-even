@@ -128,10 +128,9 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <div id="diff"></div>
 <div id="payHome"></div><div id="pBox" style="display:none;border-top:1px solid var(--bd);margin:10px 0 0;padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>Current balance</span><b id="pBal"></b></div><div style="display:none"><select id="pCard"></select></div><div class="sub" style="margin:0 0 6px">Record a payment</div>
 <div class="row"><div><label>Pay from</label><select id="pFrom"></select></div></div>
-<div class="row" style="margin-top:8px"><div><label>Payment amount</label><input type="number" id="pAmt" inputmode="decimal" step="0.01" placeholder="0.00"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Payment date (leave blank for today)</label><input type="date" id="pDate"></div></div>
+<div class="row" style="margin-top:8px;align-items:flex-end"><div><label>Payment amount</label><input type="number" id="pAmt" inputmode="decimal" step="0.01" placeholder="0.00"></div><div style="position:relative;flex:none;width:44px;height:40px;margin-left:6px"><button class="rm" id="pCal" aria-label="Choose payment date" style="width:100%;height:100%;margin:0;padding:0;font-size:18px">\ud83d\udcc5</button><input type="date" id="pDate" aria-label="Payment date" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0"></div></div>
 <label class="chk" id="pFundRow" style="display:none"><input type="checkbox" id="pFund"> Counts toward monthly fund</label>
-<button class="p" id="pRec">Record payment</button></div>
+<button class="p" id="pRec">Record</button></div>
 <button class="p" id="aopen">+ Add account</button>
 <div id="addWrap" style="display:none;margin-top:8px">
 <div class="row">
@@ -1278,7 +1277,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30f",busy=false;
+(function(){var APP_BUILD="2026-12-30g",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
