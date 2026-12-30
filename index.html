@@ -197,7 +197,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <div class="row" style="margin-bottom:8px"><div style="flex:2 1 100%"><label>Search</label><input type="text" id="fSearch" placeholder="Note, category, account, or amount"></div></div>
 <div class="row" style="margin-bottom:8px"><div><label>Account</label><select id="fAcc"></select></div><div><label>Category</label><select id="fCat"></select></div></div>
 <div class="row" style="margin-bottom:8px;align-items:flex-end"><div><label>Min amount</label><input type="number" id="fMin" inputmode="decimal" step="0.01" placeholder="Any"></div><div><label>Max amount</label><input type="number" id="fMax" inputmode="decimal" step="0.01" placeholder="Any"></div></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><button class="rm" id="fClear" style="margin:0;width:auto">Clear filters</button><label class="chk" style="margin:0"><input type="checkbox" id="fPay"> Payments only</label></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><label class="chk" style="margin:0"><input type="checkbox" id="fPay"> Payments only</label><button class="rm" id="fClear" style="margin:0;width:auto">Clear filters</button></div>
 <button class="p" id="addEntryBtn" style="margin:6px 0 10px">+ Add entry</button>
 <div id="list"></div>
 </div>
@@ -1279,7 +1279,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30r",busy=false;
+(function(){var APP_BUILD="2026-12-30s",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
