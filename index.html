@@ -129,6 +129,7 @@ details{border-top:1px solid var(--bd);padding:2px 0}details summary{cursor:poin
 <div id="payHome"></div><div id="pBox" style="display:none;border-top:1px solid var(--bd);margin:10px 0 0;padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>Current balance</span><b id="pBal"></b></div><div style="display:none"><select id="pCard"></select></div><div class="sub" style="margin:0 0 6px">Record a payment</div>
 <div class="row"><div><label>Pay from</label><select id="pFrom"></select></div></div>
 <div class="row" style="margin-top:8px"><div><label>Payment amount</label><input type="number" id="pAmt" inputmode="decimal" step="0.01" placeholder="0.00"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Payment date (leave blank for today)</label><input type="date" id="pDate"></div></div>
 <label class="chk" id="pFundRow" style="display:none"><input type="checkbox" id="pFund"> Counts toward monthly fund</label>
 <button class="p" id="pRec">Record payment</button></div>
 <button class="p" id="aopen">+ Add account</button>
@@ -841,8 +842,8 @@ $("aPick").onchange=function(){buildAcc();render();};
 $("pCard").onchange=function(){$("pAmt").value="";render();};
 $("pFrom").onchange=function(){$("pFundRow").style.display=kindOf($("pFrom").value)==="fund"?"":"none";};
 $("pRec").onclick=function(){var cid=Number($("pCard").value),from=Number($("pFrom").value),v=parseFloat($("pAmt").value);if(!(v>0)||!cid||!from){$("pAmt").focus();return;}var card=S.accts.filter(function(z){return z.id===cid;})[0];if(!card)return;
- S.tx.push({id:Date.now(),date:today,type:"move",amt:Math.round(v*100)/100,note:"Card payment \u2013 "+card.name,cat:"Transfer",ff:kindOf(from)==="fund"&&!!$("pFund").checked,acct:from,to:cid});
- card.bank="";$("pAmt").value="";$("pFund").checked=false;save();buildAcc();buildPlan();loadPlanInputs();render();};
+ S.tx.push({id:Date.now(),date:$("pDate").value||today,type:"move",amt:Math.round(v*100)/100,note:"Card payment \u2013 "+card.name,cat:"Transfer",ff:kindOf(from)==="fund"&&!!$("pFund").checked,acct:from,to:cid});
+ card.bank="";$("pAmt").value="";$("pDate").value="";$("pFund").checked=false;save();buildAcc();buildPlan();loadPlanInputs();render();};
 $("cat").addEventListener("change",faTog);$("type").addEventListener("change",faTog);
 $("amt").addEventListener("input",function(){if($("faRow").style.display!=="none"&&EID===null)faDefault();});
 $("date").addEventListener("change",function(){if($("faRow").style.display!=="none"&&EID===null)faDefault();});
@@ -1277,7 +1278,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30c",busy=false;
+(function(){var APP_BUILD="2026-12-30e",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
