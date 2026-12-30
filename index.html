@@ -634,7 +634,7 @@ function renderCal(ym,rows){var el=$("bCal");el.innerHTML="";var y=+ym.slice(0,4
   grid.appendChild(cell);}
  el.appendChild(grid);}
 var VBEDIT=null;
-function vbTot(v,ym){var g=0,c=0,pg=0,pc=0;var py=+ym.slice(0,4),pmn=+ym.slice(5,7)-1;if(pmn===0){py--;pmn=12;}var pm=py+"-"+(pmn<10?"0":"")+pmn;S.tx.forEach(function(t){if(t.cat!==v.cat)return;var m=t.date.slice(0,7);var isInc=t.type==="income"||t.type==="interest";if(m===ym){if(t.type==="expense")g+=t.amt;else if(isInc)c+=t.amt;}else if(m===pm){if(t.type==="expense")pg+=t.amt;else if(isInc)pc+=t.amt;}});g=Math.round(g*100)/100;c=Math.round(c*100)/100;var carry=Math.round(Math.max(0,pc-pg)*100)/100;return {gross:g,cin:c,carry:carry,sp:Math.round((g-c-carry)*100)/100};}
+function vbTot(v,ym){var g=0,c=0,pg=0,pc=0;var py=+ym.slice(0,4),pmn=+ym.slice(5,7)-1;if(pmn===0){py--;pmn=12;}var pm=py+"-"+(pmn<10?"0":"")+pmn;S.tx.forEach(function(t){if(t.cat!==v.cat)return;var m=t.date.slice(0,7);var isInc=t.type==="income"||t.type==="interest";var isSpend=t.type==="expense"||(t.type==="move"&&t.cat!=="Transfer");if(m===ym){if(isSpend)g+=t.amt;else if(isInc)c+=t.amt;}else if(m===pm){if(isSpend)pg+=t.amt;else if(isInc)pc+=t.amt;}});g=Math.round(g*100)/100;c=Math.round(c*100)/100;var carry=Math.round(Math.max(0,pc-pg)*100)/100;return {gross:g,cin:c,carry:carry,sp:Math.round((g-c-carry)*100)/100};}
 function vbCarry(v,ym){var c=S.vbCarry&&S.vbCarry[ym]?S.vbCarry[ym][v.id]:0;return parseFloat(c)||0;}
 function carryOpen(v){openSheet("Carry over to "+v.name+" ("+BMON+")",function(body,close){body.appendChild(sheetText("Add cash from another month to this budget for "+BMON+". Your accounts don't change."));var inp=document.createElement("input");inp.type="number";inp.step="0.01";inp.min="0";inp.inputMode="decimal";inp.value=vbCarry(v,BMON)?String(vbCarry(v,BMON)):"";inp.placeholder="0.00";inp.style.cssText="width:100%;margin:6px 0";body.appendChild(inp);body.appendChild(sheetBtn("Save carry-over",function(){var a=Math.round((parseFloat(inp.value)||0)*100)/100;if(a<0)a=0;S.vbCarry=S.vbCarry||{};S.vbCarry[BMON]=S.vbCarry[BMON]||{};S.vbCarry[BMON][v.id]=a;save();close();render();renderBills();}));body.appendChild(sheetBtn("Cancel",close));});}
 function vbReset(){closeFormSheet("budgets");VBEDIT=null;$("vbScopeRow").style.display="";$("vbScope").value="all";$("vbn").value="";$("vba").value="";$("vbsave").textContent="Add budget";$("vbcan").style.display="none";}
@@ -1277,7 +1277,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30g",busy=false;
+(function(){var APP_BUILD="2026-12-30h",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
