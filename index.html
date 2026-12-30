@@ -678,7 +678,7 @@ if(t.type==="expense"&&t.pf&&!t.ff&&isCard(t.acct)){
  if(r[t.pf]!==undefined&&r[t.acct]<0&&okA(t.pf,t.date)&&okA(t.acct,t.date)){var pay=-r[t.acct];r[t.acct]+=pay;r[t.pf]-=pay;}
 }else{var sp=t.type==="expense"?(t.ff&&!t.billId&&fa&&isCard(t.acct)?fa:0):0;if(sp&&sp!==t.acct){if(r[sp]!==undefined&&okA(sp,t.date))r[sp]-=t.amt;if(r[t.acct]!==undefined&&okA(t.acct,t.date))r[t.acct]+=t.amt;}}}});
 return r;}
-function payMoveOpen(src){var mv=S.payMv||{};var cur=mv[src]||src;openSheet("Move payday "+fmtDate(src),function(body,close){body.appendChild(sheetText("Paid on a different date (holidays). Only this payday moves."));var inp=document.createElement("input");inp.type="date";inp.value=cur;inp.style.cssText="width:100%;margin:6px 0";body.appendChild(inp);body.appendChild(sheetBtn("Save",function(){if(!inp.value)return;S.payMv=S.payMv||{};if(inp.value===src)delete S.payMv[src];else S.payMv[src]=inp.value;save();close();buildPlan();loadPlanInputs();render();renderBills();}));if(mv[src]){body.appendChild(sheetBtn("Back to schedule",function(){delete S.payMv[src];save();close();buildPlan();loadPlanInputs();render();renderBills();},"rm"));}body.appendChild(sheetBtn("Cancel",close));});}
+function payMoveOpen(src){var mv=S.payMv||{};var cur=mv[src]||src;openSheet("Move payday "+fmtDate(src),function(body,close){body.appendChild(sheetText("Paid on a different date (holidays). Only this payday moves."));var inp=document.createElement("input");inp.type="date";inp.value=cur;inp.style.cssText="width:100%;margin:6px 0";body.appendChild(inp);body.appendChild(sheetBtn("Save",function(){if(!inp.value)return;S.payMv=S.payMv||{};if(inp.value===src)delete S.payMv[src];else S.payMv[src]=inp.value;save();close();buildPlan();loadPlanInputs();render();renderBills();}));if(mv[src]){var bk=sheetBtn("Back to schedule",function(){delete S.payMv[src];save();close();buildPlan();loadPlanInputs();render();renderBills();},"p");bk.style.cssText="margin:10px 0;display:block;width:100%;padding:14px;font-size:16px;font-weight:700";body.appendChild(bk);}});}
 function fillSel(sel,none){var v=sel.value;sel.innerHTML="";
 if(none){var o=document.createElement("option");o.value="";o.textContent="None (outside my accounts)";sel.appendChild(o);}
 S.accts.forEach(function(a){var o=document.createElement("option");o.value=a.id;o.textContent=alab(a);sel.appendChild(o);});
@@ -1277,7 +1277,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30b",busy=false;
+(function(){var APP_BUILD="2026-12-30c",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
