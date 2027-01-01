@@ -1093,7 +1093,7 @@ function csync(){if(!CL.ref||DEMO)return;cmsg("Cloud save: checking…");
 CL.ref.get().then(function(s){CL.ready=true;var d=s.exists?s.data():null;
 if(d&&d.json){var p=null;try{p=JSON.parse(d.json);}catch(e){}
 if(p&&Array.isArray(p.tx)&&Array.isArray(p.accts)&&p.accts.length){var cu=d.updatedAt||0,lu=S.updated||0;
-CL.cloudTx=p.tx.length;if(cu>lu||(S.tx.length===0&&p.tx.length>0)){adopt(p);cmsg("Cloud save: loaded your latest data.");return;}
+CL.cloudTx=p.tx.length;if((cu>lu&&(p.tx.length>0||S.tx.length===0))||(S.tx.length===0&&p.tx.length>0)){adopt(p);cmsg("Cloud save: loaded your latest data.");return;}
 if(cu===lu){cmsg("Cloud save: up to date.");return;}}}
 cpush();
 }).catch(function(e){cmsg("Cloud save unavailable ("+((e&&e.code)||"error")+"). Your data stays on this device.");});}
@@ -1279,7 +1279,7 @@ if(pinGet()&&signedIn()&&!demoOn())lockShow();
 var LK_AWAY=0;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){LK_AWAY=Date.now();return;}if(pinGet()&&signedIn()&&!demoOn()&&LK_AWAY&&Date.now()-LK_AWAY>60000)lockShow();LK_AWAY=0;});
 
 /* ---- check for a newer deployed version and reload ---- */
-(function(){var APP_BUILD="2026-12-30s",busy=false;
+(function(){var APP_BUILD="2027-01-01a",busy=false;
 function overlayOpen(){return !!(document.querySelector('[style*="rgba(0,0,0,.45)"]')||document.getElementById("pinModalOv")||document.getElementById("sbModalOv"));}
 function check(){if(busy)return;busy=true;
  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){busy=false;
